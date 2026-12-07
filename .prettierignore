@@ -1,0 +1,8 @@
+.next
+node_modules
+coverage
+pnpm-lock.yaml
+next-env.d.ts
+# Written and re-added by `next dev`; keep it exactly as Next.js generates it.
+AGENTS.md
+pnpm-workspace.yaml
