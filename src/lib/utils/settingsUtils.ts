@@ -1,4 +1,5 @@
 import { SOCIAL_PLATFORMS } from "@/constants/content";
+import { CONTACT_EMAIL } from "@/constants/site";
 import type { SITE_SETTINGS_QUERY_RESULT } from "@/types/sanity.generated";
 import type { CtaFooterProps, SocialLinkItem } from "@/types/ui";
 
@@ -13,12 +14,13 @@ export function toSocialLinks(socials: NonNullable<Settings>["socials"]): Social
 }
 
 /**
- * Props for the full footer. Availability defaults to open: a missing setting
- * shouldn't announce "Not taking new work" by accident.
+ * Props for the footers and Contact. The email falls back to CONTACT_EMAIL, so
+ * there's always a working address. Availability defaults to open: a missing
+ * setting shouldn't announce "Not taking new work" by accident.
  */
 export function toCtaFooterProps(settings: Settings): CtaFooterProps {
   return {
-    email: settings?.email,
+    email: settings?.email || CONTACT_EMAIL,
     availability: {
       isOpen: settings?.availability?.isOpen ?? true,
       label: settings?.availability?.label,

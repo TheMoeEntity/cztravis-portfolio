@@ -64,3 +64,6 @@ export const BRIEF_MAX_WORDS = 15;
 
 /** Fallback for credits when a project has no client. */
 export const PERSONAL_WORK_LABEL = "Personal work";
+
+/** Deliverables loaded per page on a brand page ("Show earlier work" loads the next). */
+export const DELIVERABLES_PAGE_SIZE = 24;

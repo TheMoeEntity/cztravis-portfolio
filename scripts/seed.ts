@@ -8,11 +8,7 @@
  * never written to, so the seed can't overwrite an edit made in the Studio.
  * (createOrReplace would reset Travis's edits on every run.)
  *
- * Existing ids are skipped *before* writing, not left to createIfNotExists:
- * on an existing document the Content Lake still counts createIfNotExists as
- * an update and bumps its _rev. That's a real write, which makes SanityLive
- * expire cached pages for nothing. createIfNotExists stays as the guard for
- * the documents that are sent, in case two seeds race.
+ * Existing ids are skipped before writing (see scripts/lib/seedUtils.ts).
  *
  * Only real content is seeded. Anything the design shows as a placeholder
  * stays empty, and the site renders the placeholder. Each document
@@ -21,6 +17,8 @@
  * refuse to publish.
  */
 import { getCliClient } from "sanity/cli";
+
+import { createAll, planSeed } from "./lib/seedUtils";
 
 import { SANITY_API_VERSION, SINGLETON_IDS } from "@/constants/sanity";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/constants/site";
@@ -75,27 +73,12 @@ async function seed() {
   const { projectId, dataset } = client.config();
   console.log(`Seeding ${projectId}/${dataset}…`);
 
-  // Raw perspective sees drafts too; "drafts.x" counts as x existing.
-  const ids = documents.map(({ _id }) => _id);
-  const found = await client.fetch<string[]>(
-    "*[_id in $ids || _id in $draftIds]._id",
-    { ids, draftIds: ids.map((id) => `drafts.${id}`) },
-    { perspective: "raw" },
-  );
-  const existing = new Set(found.map((id) => id.replace(/^drafts\./, "")));
-  const missing = documents.filter(({ _id }) => !existing.has(_id));
-
-  for (const id of ids) console.log(`  ${existing.has(id) ? "exists " : "create "}  ${id}`);
-
+  const { existing, missing } = await planSeed(client, documents);
   if (missing.length === 0) {
     console.log("Done: nothing to create, no writes made.");
     return;
   }
-
-  // One transaction: either every missing document is created or none is.
-  const transaction = client.transaction();
-  for (const document of missing) transaction.createIfNotExists<SeededDocument>(document);
-  await transaction.commit({ visibility: "sync" });
+  await createAll(client, missing);
   console.log(`Done: ${missing.length} created, ${existing.size} already existed.`);
 }
 

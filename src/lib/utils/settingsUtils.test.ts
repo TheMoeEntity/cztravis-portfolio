@@ -19,6 +19,10 @@ describe("toCtaFooterProps", () => {
     expect(toCtaFooterProps(null).availability.isOpen).toBe(true);
   });
 
+  it("falls back to the contact email when the Studio has none", () => {
+    expect(toCtaFooterProps(null).email).toBe("ezetravis17@gmail.com");
+  });
+
   it("keeps an explicit closed state and label", () => {
     const props = toCtaFooterProps({
       title: "CZ.Travis",

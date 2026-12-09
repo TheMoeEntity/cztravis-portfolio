@@ -15,12 +15,17 @@ import type { FilmBandProps } from "@/features/film/types";
  */
 export function FilmBand({ title, meta, logline, href, still, poster, storyboard }: FilmBandProps) {
   return (
-    <section className="mt-section bg-surface py-30">
+    <section className="bg-surface py-30">
       <Container className="flex flex-col gap-10">
         <Eyebrow as="h2">{SECTION_LABELS.film}</Eyebrow>
         <div className="flex flex-col gap-20">
           <div className="relative">
-            <MediaFrame image={still} ratio="16:9" tone="dark" sizes="(min-width: 1440px) 1312px, 100vw" />
+            <MediaFrame
+              image={still}
+              ratio="16:9"
+              tone="dark"
+              sizes="(min-width: 1440px) 1312px, 100vw"
+            />
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 md:p-12">
               <Caption parts={meta} />
               <DisplayHeading as="h3" size={144}>
@@ -30,13 +35,7 @@ export function FilmBand({ title, meta, logline, href, still, poster, storyboard
           </div>
           <div className="grid gap-12 md:grid-cols-[240fr_1024fr]">
             <figure className="flex max-w-60 flex-col gap-3">
-              <MediaFrame
-                image={poster}
-                ratio="2:3"
-                tone="dark"
-                label="Poster"
-                sizes="240px"
-              />
+              <MediaFrame image={poster} ratio="2:3" tone="dark" label="Poster" sizes="240px" />
               <figcaption className="flex flex-col gap-3">
                 <span className="text-ui">{title}</span>
                 <Caption parts={meta} />

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test",
     "typegen": "sanity schema extract --force && sanity typegen generate",
-    "seed": "sanity exec scripts/seed.ts --with-user-token"
+    "seed": "sanity exec scripts/seed.ts --with-user-token",
+    "seed:test": "sanity exec scripts/seedTestContent.ts --with-user-token"
   },
   "dependencies": {
     "@sanity/client": "8.18.0",

@@ -62,6 +62,7 @@ export const SAMPLE_NOTES: NoteRowProps[] = [
   { kindLabel: "Behind the scenes", title: "[Note title]" },
 ].map((note, i) => ({
   ...note,
+  id: `sample-${i}`,
   href: `${ROUTES.notes}/sample-${i}`,
   date: "[Date]",
   summary: "[One-sentence summary.]",

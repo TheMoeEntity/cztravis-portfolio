@@ -20,6 +20,7 @@ import { MetaList } from "@/components/ui/MetaList";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { TabNav } from "@/components/ui/TabNav";
 import { TextLink } from "@/components/ui/TextLink";
+import { CONTACT_EMAIL } from "@/constants/site";
 import { ROUTES } from "@/constants/routes";
 import { FaqList } from "@/features/about/components/FaqList";
 import { Storyboard } from "@/features/film/components/Storyboard";
@@ -167,7 +168,7 @@ export default function KitchenSinkPage() {
       </div>
 
       <div className="flex flex-col gap-section py-section">
-        <CtaFooter availability={{ isOpen: true }} socials={SAMPLE_SOCIALS} />
+        <CtaFooter email={CONTACT_EMAIL} availability={{ isOpen: true }} socials={SAMPLE_SOCIALS} />
         <CtaFooter
           email="hello@example.com"
           availability={{ isOpen: false }}

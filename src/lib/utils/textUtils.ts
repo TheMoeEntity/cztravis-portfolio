@@ -29,3 +29,12 @@ export function joinMeta(parts: readonly (string | null | undefined)[]): string 
 export function padIndex(position: number): string {
   return String(position).padStart(2, "0");
 }
+
+/**
+ * An email split after its "@" ("ezetravis17@" + "gmail.com"), so a display
+ * size can wrap it there instead of mid-word. No "@" → the whole address first.
+ */
+export function splitEmail(email: string): [string, string] {
+  const at = email.lastIndexOf("@");
+  return at === -1 ? [email, ""] : [email.slice(0, at + 1), email.slice(at + 1)];
+}

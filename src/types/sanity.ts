@@ -1,4 +1,12 @@
-import type { Brand, SiteSettings } from "@/types/sanity.generated";
+import type {
+  AboutPage,
+  Brand,
+  Deliverable,
+  Film,
+  Note,
+  Project,
+  SiteSettings,
+} from "@/types/sanity.generated";
 
 /** Parameters of the "new deliverable for this brand" Studio template. */
 export interface DeliverableTemplateParams {
@@ -12,7 +20,14 @@ export interface DeliverableTemplateParams {
 export type SeedDocument<T extends { _id: string }> = Omit<T, "_createdAt" | "_updatedAt" | "_rev">;
 
 /** Every document type the seed script writes. Add a type here to seed it. */
-export type SeededDocument = SeedDocument<SiteSettings> | SeedDocument<Brand>;
+export type SeededDocument =
+  | SeedDocument<SiteSettings>
+  | SeedDocument<Brand>
+  | SeedDocument<Project>
+  | SeedDocument<Deliverable>
+  | SeedDocument<Note>
+  | SeedDocument<Film>
+  | SeedDocument<AboutPage>;
 
 /** What the publish webhook's projection sends: `{_id, _type}`. */
 export interface RevalidateWebhookBody {

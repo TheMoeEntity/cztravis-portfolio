@@ -15,7 +15,7 @@ export function HomeHero({ headline, subline, image }: HomeHeroProps) {
           <DisplayHeading as="h1" size={120}>
             {headline}
           </DisplayHeading>
-          {subline && <p className="text-body-lg leading-none">{subline}</p>}
+          {subline && <p className="text-body-lg leading-[1.2]">{subline}</p>}
         </div>
         <MediaFrame
           image={image}

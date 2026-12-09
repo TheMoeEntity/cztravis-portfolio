@@ -3,12 +3,17 @@ import type { GridRecipe, PlaceholderShade, SlottedItem } from "@/types/ui";
 /**
  * Pairs each item with its slot in a grid recipe, row by row. When the items
  * outnumber the recipe's slots, the rows start again from the top, so a long
- * list keeps the same rhythm. An empty recipe places nothing.
+ * list keeps the same rhythm. An empty recipe places nothing. `offset` starts
+ * at a later slot, so a grid can continue where the previous one stopped.
  */
-export function assignGridSlots<T>(recipe: GridRecipe, items: readonly T[]): SlottedItem<T>[] {
+export function assignGridSlots<T>(
+  recipe: GridRecipe,
+  items: readonly T[],
+  offset = 0,
+): SlottedItem<T>[] {
   const slots = recipe.flat();
   return items.flatMap((item, i) => {
-    const slot = slots[i % slots.length];
+    const slot = slots[(offset + i) % slots.length];
     return slot ? [{ item, slot }] : [];
   });
 }

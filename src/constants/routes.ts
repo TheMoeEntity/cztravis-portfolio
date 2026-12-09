@@ -24,3 +24,11 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: "About", href: ROUTES.about, segment: "about" },
   { label: "Contact", href: ROUTES.contact, segment: "contact" },
 ];
+
+/**
+ * Slug returned by generateStaticParams when a collection is empty. Cache
+ * Components refuses an empty list (it needs one sample to validate the
+ * route at build time), so the build gets this instead and the page answers
+ * it with a 404. Real slugs replace it as soon as content exists.
+ */
+export const STATIC_PARAMS_PLACEHOLDER = "__placeholder__";

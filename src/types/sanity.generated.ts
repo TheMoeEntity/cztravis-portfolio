@@ -14,6 +14,12 @@
 
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
+type ArrayOf<T> = Array<
+  T & {
+    _key: string;
+  }
+>;
+
 // Source: .sanity/schema.json
 export type RichText = Array<
   | {
@@ -553,6 +559,212 @@ export type AllSanitySchemaTypes =
   | SanityImageAsset
   | Geopoint;
 
+// Source: src/features/about/services/aboutService.ts
+// Variable: ABOUT_QUERY
+// Query: *[_type == "aboutPage" && _id == "aboutPage"][0]{    statement, portrait, body, tools, faqs[]{ _key, question, answer }  }
+export type ABOUT_QUERY_RESULT = {
+  statement: string;
+  portrait: Figure | null;
+  body: RichText | null;
+  tools: Array<string> | null;
+  faqs: Array<{
+    _key: string;
+    question: string;
+    answer: string;
+  }> | null;
+} | null;
+
+// Source: src/features/brands/services/brandService.ts
+// Variable: FEATURED_BRANDS_QUERY
+// Query: {  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].featuredBrands[]->{    _id, name, "slug": slug.current, cadence,    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image  },  "first": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc)[0...3]{    _id, name, "slug": slug.current, cadence,    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image  }}
+export type FEATURED_BRANDS_QUERY_RESULT = {
+  picked: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    cadence: string | null;
+    types: Array<"motion" | "poster" | "social">;
+    previews: ArrayOf<Figure>;
+  }> | null;
+  first: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    cadence: string | null;
+    types: Array<"motion" | "poster" | "social">;
+    previews: ArrayOf<Figure>;
+  }>;
+};
+
+// Source: src/features/brands/services/brandService.ts
+// Variable: ALL_BRANDS_QUERY
+// Query: *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){    _id, name, "slug": slug.current, cadence,    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image  }
+export type ALL_BRANDS_QUERY_RESULT = Array<{
+  _id: string;
+  name: string;
+  slug: string;
+  cadence: string | null;
+  types: Array<"motion" | "poster" | "social">;
+  previews: ArrayOf<Figure>;
+}>;
+
+// Source: src/features/brands/services/brandService.ts
+// Variable: BRAND_QUERY
+// Query: *[_type == "brand" && slug.current == $slug][0]{    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,    overview, cover, creditsNote,    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)  }
+export type BRAND_QUERY_RESULT = {
+  _id: string;
+  name: string;
+  slug: string;
+  intro: string | null;
+  studio: string | null;
+  role: string | null;
+  cadence: string | null;
+  startYear: number | null;
+  endYear: number | null;
+  overview: string | null;
+  cover: Figure | null;
+  creditsNote: string | null;
+  types: Array<"motion" | "poster" | "social">;
+} | null;
+
+// Source: src/features/brands/services/brandService.ts
+// Variable: DELIVERABLES_PAGE_QUERY
+// Query: *[_type == "deliverable" && brand._ref == $brandId    && ($type == null || type == $type)    && ($beforeDate == null || date < $beforeDate || (date == $beforeDate && _id < $beforeId))  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, image }
+export type DELIVERABLES_PAGE_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  type: "motion" | "poster" | "social";
+  date: string;
+  image: Figure;
+}>;
+
+// Source: src/features/film/services/filmService.ts
+// Variable: FEATURED_FILM_QUERY
+// Query: coalesce(  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,  *[_type == "film"] | order(_createdAt desc)[0]){  _id, title, "slug": slug.current, status, format, logline, still, poster,  storyboard[]{ _key, image, shot }}
+export type FEATURED_FILM_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  status: "inDevelopment" | "inProduction" | "postProduction" | "preProduction" | "released";
+  format: string | null;
+  logline: string | null;
+  still: Figure | null;
+  poster: Figure | null;
+  storyboard: Array<{
+    _key: string;
+    image: Figure;
+    shot: string | null;
+  }> | null;
+} | null;
+
+// Source: src/features/notes/services/noteService.ts
+// Variable: LATEST_EPISODE_QUERY
+// Query: *[_type == "note" && kind == "episode" && defined(slug.current)] | order(date desc)[0]{    _id, title, "slug": slug.current, summary, cover  }
+export type LATEST_EPISODE_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  summary: string;
+  cover: Figure | null;
+} | null;
+
+// Source: src/features/notes/services/noteService.ts
+// Variable: NOTES_QUERY
+// Query: *[_type == "note" && defined(slug.current)] | order(date desc){    _id, title, "slug": slug.current, kind, date, summary, cover  }
+export type NOTES_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  kind: "behindTheScenes" | "episode" | "essay";
+  date: string;
+  summary: string;
+  cover: Figure | null;
+}>;
+
+// Source: src/features/notes/services/noteService.ts
+// Variable: NOTE_QUERY
+// Query: *[_type == "note" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, date, summary, cover, author, body  }
+export type NOTE_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  kind: "behindTheScenes" | "episode" | "essay";
+  date: string;
+  summary: string;
+  cover: Figure | null;
+  author: string | null;
+  body: RichText | null;
+} | null;
+
+// Source: src/features/work/services/workService.ts
+// Variable: SELECTED_WORK_QUERY
+// Query: {  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].selectedWork[]->{    _id, title, "slug": slug.current, discipline, year, cover  },  "latest": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc)[0...5]{    _id, title, "slug": slug.current, discipline, year, cover  }}
+export type SELECTED_WORK_QUERY_RESULT = {
+  picked: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    discipline: "identity" | "motion" | "poster";
+    year: number;
+    cover: Figure;
+  }> | null;
+  latest: Array<{
+    _id: string;
+    title: string;
+    slug: string;
+    discipline: "identity" | "motion" | "poster";
+    year: number;
+    cover: Figure;
+  }>;
+};
+
+// Source: src/features/work/services/workService.ts
+// Variable: SIDE_PROJECTS_QUERY
+// Query: *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){    _id, title, "slug": slug.current, discipline, year, cover  }
+export type SIDE_PROJECTS_QUERY_RESULT = Array<{
+  _id: string;
+  title: string;
+  slug: string;
+  discipline: "identity" | "motion" | "poster";
+  year: number;
+  cover: Figure;
+}>;
+
+// Source: src/features/work/services/workService.ts
+// Variable: PROJECT_QUERY
+// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,    credits{ role, tools, client }  }
+export type PROJECT_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  slug: string;
+  discipline: "identity" | "motion" | "poster";
+  year: number;
+  brief: string;
+  cover: Figure;
+  meaning: string | null;
+  supportingImages: Array<
+    {
+      _key: string;
+    } & Figure
+  > | null;
+  detailCrops: Array<
+    {
+      _key: string;
+    } & Figure
+  > | null;
+  process: Array<{
+    _key: string;
+    image: Figure;
+    label: string;
+  }> | null;
+  processNote: string | null;
+  credits: {
+    role: string | null;
+    tools: Array<string> | null;
+    client: string | null;
+  } | null;
+} | null;
+
 // Source: src/lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
 // Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    description,    hero{ headline, subline, image },    workIntro,    brandWorkIntro,    sideProjectsIntro,    notesIntro,    seriesName,    email,    availability,    replyTime,    services,    socials[]{ platform, url }  }
@@ -585,6 +797,18 @@ export type SITE_SETTINGS_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
+    '\n  *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    statement, portrait, body, tools, faqs[]{ _key, question, answer }\n  }\n': ABOUT_QUERY_RESULT;
+    '{\n  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].featuredBrands[]->{\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image\n  },\n  "first": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc)[0...3]{\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image\n  }\n}': FEATURED_BRANDS_QUERY_RESULT;
+    '\n  *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image\n  }\n': ALL_BRANDS_QUERY_RESULT;
+    '\n  *[_type == "brand" && slug.current == $slug][0]{\n    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,\n    overview, cover, creditsNote,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)\n  }\n': BRAND_QUERY_RESULT;
+    '\n  *[_type == "deliverable" && brand._ref == $brandId\n    && ($type == null || type == $type)\n    && ($beforeDate == null || date < $beforeDate || (date == $beforeDate && _id < $beforeId))\n  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, image }\n': DELIVERABLES_PAGE_QUERY_RESULT;
+    'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, "slug": slug.current, status, format, logline, still, poster,\n  storyboard[]{ _key, image, shot }\n}': FEATURED_FILM_QUERY_RESULT;
+    '\n  *[_type == "note" && kind == "episode" && defined(slug.current)] | order(date desc)[0]{\n    _id, title, "slug": slug.current, summary, cover\n  }\n': LATEST_EPISODE_QUERY_RESULT;
+    '\n  *[_type == "note" && defined(slug.current)] | order(date desc){\n    _id, title, "slug": slug.current, kind, date, summary, cover\n  }\n': NOTES_QUERY_RESULT;
+    '\n  *[_type == "note" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, date, summary, cover, author, body\n  }\n': NOTE_QUERY_RESULT;
+    '{\n  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].selectedWork[]->{\n    _id, title, "slug": slug.current, discipline, year, cover\n  },\n  "latest": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc)[0...5]{\n    _id, title, "slug": slug.current, discipline, year, cover\n  }\n}': SELECTED_WORK_QUERY_RESULT;
+    '\n  *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){\n    _id, title, "slug": slug.current, discipline, year, cover\n  }\n': SIDE_PROJECTS_QUERY_RESULT;
+    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,\n    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,\n    credits{ role, tools, client }\n  }\n': PROJECT_QUERY_RESULT;
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline, image },\n    workIntro,\n    brandWorkIntro,\n    sideProjectsIntro,\n    notesIntro,\n    seriesName,\n    email,\n    availability,\n    replyTime,\n    services,\n    socials[]{ platform, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
   }
 }

@@ -6,3 +6,8 @@ export interface FaqItem {
 export interface FaqListProps {
   items: readonly FaqItem[];
 }
+
+export interface AboutListsProps {
+  tools: readonly string[];
+  services: readonly string[];
+}

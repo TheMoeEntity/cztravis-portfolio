@@ -1,3 +1,4 @@
+import type { RichText } from "@/types/sanity.generated";
 import type { SanityImageObject } from "next-sanity/image";
 import type { ReactNode } from "react";
 
@@ -133,6 +134,17 @@ export interface SectionHeaderProps {
 
 // ---------- Layout ----------
 
+export interface PageHeaderProps {
+  title: string;
+  intro?: string | null;
+  /** Small label above the title, e.g. "Work / Brand work". */
+  eyebrow?: string;
+  /** Title size: 144 for index pages, 128 for project titles. */
+  size?: 144 | 128;
+  /** Space below: "tight" (48px) when tabs follow, else 64px. */
+  spacing?: "tight" | "default";
+}
+
 export interface ContainerProps {
   children: ReactNode;
   className?: string;
@@ -150,9 +162,20 @@ export interface SocialLinkItem {
 }
 
 export interface CtaFooterProps {
-  email?: string | null;
+  email: string;
   availability: AvailabilityBadgeProps;
   socials: readonly SocialLinkItem[];
+  /**
+   * "full" (Home): email and socials, then the wordmark and legal line.
+   * "compact" (About): one row, email on the left, legal line on the right.
+   */
+  variant?: "full" | "compact";
+}
+
+export interface EmailAddressProps {
+  email: string;
+  /** Display size in the 1440 frame: 64 in footers, 56 on Contact. */
+  size: 64 | 56;
 }
 
 export interface LinkFooterProps {
@@ -198,6 +221,11 @@ export interface EditorialItem {
 export interface EditorialGridProps {
   recipe: GridRecipeName;
   items: readonly EditorialItem[];
+  /**
+   * Recipe slot the first item takes. Lets consecutive grids (a brand's
+   * month groups) continue one composition instead of each restarting it.
+   */
+  offset?: number;
 }
 
 // ---------- Brand row ----------
@@ -213,4 +241,11 @@ export interface BrandRowProps {
   href: string;
   summary: string;
   previews: readonly (MediaImage | null)[];
+}
+
+// ---------- Rich text ----------
+
+export interface RichTextProps {
+  value: RichText | null | undefined;
+  className?: string;
 }

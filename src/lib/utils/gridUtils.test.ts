@@ -48,3 +48,17 @@ describe("slotSizes", () => {
     expect(slotSizes(12)).toBe("(min-width: 1440px) 1312px, (min-width: 768px) 100vw, 100vw");
   });
 });
+
+describe("assignGridSlots with an offset", () => {
+  it("continues the recipe from the given slot, wrapping around", () => {
+    const recipe: GridRecipe = [
+      [{ span: 6, ratio: "3:2" }],
+      [
+        { span: 3, ratio: "1:1" },
+        { span: 3, ratio: "4:5" },
+      ],
+    ];
+    const slotted = assignGridSlots(recipe, ["a", "b", "c"], 1);
+    expect(slotted.map((s) => s.slot.ratio)).toEqual(["1:1", "4:5", "3:2"]);
+  });
+});

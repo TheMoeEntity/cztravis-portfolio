@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { Container } from "@/components/layout/Container";
 import { NavLinks, NavList } from "@/components/layout/NavLinks";
+import { WORDMARK } from "@/constants/brand";
 import { SITE_NAME } from "@/constants/site";
 import { ROUTES } from "@/constants/routes";
 
@@ -25,7 +26,7 @@ export function SiteHeader() {
           aria-label={`${SITE_NAME}, home`}
           className="font-display text-display-28"
         >
-          cz.
+          {WORDMARK}
         </Link>
         <nav aria-label="Main">
           <Suspense fallback={<NavList activeSegment={null} />}>

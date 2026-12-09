@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countWords, joinMeta, padIndex, slugify } from "@/lib/utils/textUtils";
+import { splitEmail, countWords, joinMeta, padIndex, slugify } from "@/lib/utils/textUtils";
 
 describe("countWords", () => {
   it("counts words across any whitespace", () => {
@@ -42,5 +42,15 @@ describe("padIndex", () => {
   it("pads single digits to two", () => {
     expect(padIndex(1)).toBe("01");
     expect(padIndex(12)).toBe("12");
+  });
+});
+
+describe("splitEmail", () => {
+  it("splits after the @", () => {
+    expect(splitEmail("ezetravis17@gmail.com")).toEqual(["ezetravis17@", "gmail.com"]);
+  });
+
+  it("keeps an address without an @ whole", () => {
+    expect(splitEmail("nobody")).toEqual(["nobody", ""]);
   });
 });

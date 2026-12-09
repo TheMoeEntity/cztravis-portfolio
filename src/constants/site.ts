@@ -7,3 +7,9 @@ export const SITE_NAME = "CZ.Travis";
 
 /** Copy taken from the Figma home hero subline. */
 export const SITE_DESCRIPTION = "Graphic and motion design. Films in the making.";
+
+/**
+ * Travis's contact email, shown in the footers and on Contact. The Studio's
+ * siteSettings → email overrides it, so it can change without a deploy.
+ */
+export const CONTACT_EMAIL = "ezetravis17@gmail.com";

@@ -10,7 +10,7 @@ export function NoteList({ notes }: NoteListProps) {
   return (
     <ul className="border-b border-line">
       {notes.map((note, i) => (
-        <li key={note.href}>
+        <li key={note.id}>
           <NoteRow {...note} index={i} />
         </li>
       ))}

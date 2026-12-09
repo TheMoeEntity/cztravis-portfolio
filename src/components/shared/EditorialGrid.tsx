@@ -24,36 +24,38 @@ const SPAN_CLASS: Record<GridSlot["span"], string> = {
  * Figures in a row align to the top and keep their own heights, as in Figma.
  * On phones it's a single column; each image keeps its ratio.
  */
-export function EditorialGrid({ recipe, items }: EditorialGridProps) {
+export function EditorialGrid({ recipe, items, offset = 0 }: EditorialGridProps) {
   return (
     <ul className="grid grid-cols-1 items-start gap-x-6 gap-y-10 md:grid-cols-12 md:gap-y-12">
-      {assignGridSlots(GRID_RECIPES[recipe], items).map(({ item, slot: { span, ratio } }, i) => {
-        const figure = (
-          <figure className="flex flex-col gap-3">
-            <MediaFrame
-              image={item.image}
-              ratio={ratio}
-              label={item.placeholderLabel}
-              shade={shadeFor(i)}
-              sizes={slotSizes(span)}
-            />
-            <figcaption>
-              <Caption parts={item.caption} />
-            </figcaption>
-          </figure>
-        );
-        return (
-          <li key={item.key} className={SPAN_CLASS[span]}>
-            {item.href ? (
-              <Link href={item.href} className="block">
-                {figure}
-              </Link>
-            ) : (
-              figure
-            )}
-          </li>
-        );
-      })}
+      {assignGridSlots(GRID_RECIPES[recipe], items, offset).map(
+        ({ item, slot: { span, ratio } }, i) => {
+          const figure = (
+            <figure className="flex flex-col gap-3">
+              <MediaFrame
+                image={item.image}
+                ratio={ratio}
+                label={item.placeholderLabel}
+                shade={shadeFor(offset + i)}
+                sizes={slotSizes(span)}
+              />
+              <figcaption>
+                <Caption parts={item.caption} />
+              </figcaption>
+            </figure>
+          );
+          return (
+            <li key={item.key} className={SPAN_CLASS[span]}>
+              {item.href ? (
+                <Link href={item.href} className="block">
+                  {figure}
+                </Link>
+              ) : (
+                figure
+              )}
+            </li>
+          );
+        },
+      )}
     </ul>
   );
 }
