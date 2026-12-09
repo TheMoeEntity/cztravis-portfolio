@@ -3,8 +3,8 @@
  * side projects, a film, the About page, deliverables for every brand (enough
  * for Speakeasy to need "Show earlier work"), three notes (an episode, an
  * essay using every rich-text block, a behind-the-scenes post), and the empty
- * fields of siteSettings and the brands (hero portrait, reply time, brand
- * intros, covers, overviews).
+ * fields of siteSettings and the brands (hero portrait, reply time, made-up
+ * social links, brand intros, covers, overviews).
  *
  *   pnpm seed:test
  *
@@ -490,6 +490,26 @@ function testContent(assets: AssetIds): { documents: SeededDocument[]; fills: Fi
       fields: {
         "hero.image": figure("tall3", "Sample hero portrait"),
         replyTime: "Sample reply time: usually within three days.",
+        // Made-up handles, chosen so they're unlikely to be anyone's real
+        // account. Replace with Travis's real ones in the Studio.
+        socials: [
+          keyed(
+            {
+              _type: "socialLink" as const,
+              platform: "instagram",
+              url: "https://www.instagram.com/cztravis.sample",
+            },
+            "instagram",
+          ),
+          keyed(
+            {
+              _type: "socialLink" as const,
+              platform: "youtube",
+              url: "https://www.youtube.com/@cztravis-sample",
+            },
+            "youtube",
+          ),
+        ],
       },
     },
     brandFill("speakeasy", "Speakeasy", 2023, "banner1"),
@@ -548,8 +568,13 @@ async function seedTestContent() {
     );
   }
   const patched = await applyFills(client, fillPlans, content.fills);
+  // Fills also cover siteSettings and the brands, which aren't test documents,
+  // so count only the test documents that were patched.
+  const patchedTestDocs = fillPlans.filter(
+    ({ id, keys, skipped }) => !skipped && keys.length > 0 && existing.has(id),
+  ).length;
   console.log(
-    `Done: ${missing.length} created, ${patched} filled, ${existing.size - patched} already complete.`,
+    `Done: ${missing.length} created, ${patched} filled, ${existing.size - patchedTestDocs} test documents already complete.`,
   );
 }
 

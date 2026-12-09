@@ -13,3 +13,10 @@ export const SITE_DESCRIPTION = "Graphic and motion design. Films in the making.
  * siteSettings → email overrides it, so it can change without a deploy.
  */
 export const CONTACT_EMAIL = "ezetravis17@gmail.com";
+
+/** Credit for the site's developer, beside the copyright line in every footer. */
+export const SITE_CREDIT = {
+  prefix: "Site by",
+  name: "Moses Nwigberi",
+  url: "https://mosesnwigberi.com",
+} as const;
