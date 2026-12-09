@@ -12,15 +12,26 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test"
+    "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test",
+    "typegen": "sanity schema extract --force && sanity typegen generate",
+    "seed": "sanity exec scripts/seed.ts --with-user-token"
   },
   "dependencies": {
+    "@sanity/client": "8.18.0",
+    "@sanity/icons": "^5.4.0",
+    "@sanity/image-url": "^2.2.0",
+    "@sanity/vision": "^6.27.0",
     "next": "16.5.1",
+    "next-sanity": "^13.5.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sanity": "^6.27.0",
+    "server-only": "^0.0.1",
+    "styled-components": "^6.7.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@next/env": "16.5.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.7",
     "@types/react": "^19",
@@ -32,6 +43,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },

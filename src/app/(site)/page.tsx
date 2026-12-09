@@ -2,11 +2,26 @@
  * TEMPORARY foundation check (Phase 0). It renders every design token so the
  * scaffold can be compared with Figma side by side. Phase 3 replaces this file
  * with the real Home page.
+ *
+ * Phase 1 adds one live line: the hero headline read from Sanity, to prove the
+ * CMS → cache → page pipeline end to end.
  */
-export default function FoundationCheckPage() {
+import { cachedSanity } from "@/lib/sanity/live";
+import { SITE_SETTINGS_QUERY } from "@/lib/sanity/queries";
+
+export default async function FoundationCheckPage() {
+  const { data: settings } = await cachedSanity({
+    query: SITE_SETTINGS_QUERY,
+    perspective: "published",
+    stega: false,
+  });
+
   return (
     <main className="mx-auto max-w-page px-gutter pt-section pb-section">
       <p className="text-label text-ink-muted uppercase">Phase 0 · Foundation check</p>
+      <p className="mt-4 text-body-sm text-muted-01">
+        Sanity hero headline: {settings?.hero?.headline ?? "(no siteSettings document yet)"}
+      </p>
 
       <h1 className="mt-10 font-display text-display-2xl">Contact</h1>
       <p className="mt-16 max-w-[760px] font-display text-display-lg">Design is the first layer.</p>

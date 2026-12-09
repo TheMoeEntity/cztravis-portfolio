@@ -9,6 +9,14 @@ import type { ClientEnv, EnvSource } from "@/types/env";
  */
 export const clientEnvSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url({ protocol: /^https?$/ }).transform((url) => url.replace(/\/+$/, "")),
+  // Not secrets: the project id and dataset are visible in every API request
+  // the browser makes. Access control is the dataset's visibility and tokens.
+  NEXT_PUBLIC_SANITY_PROJECT_ID: z
+    .string()
+    .regex(/^[a-z0-9]+$/, "Sanity project ids are lowercase letters and digits"),
+  NEXT_PUBLIC_SANITY_DATASET: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9_-]{0,63}$/, "Sanity dataset names are lowercase, digits, - and _"),
 });
 
 /** Validates raw variables. Throws a readable error naming every bad variable. */

@@ -13,6 +13,9 @@ import boundaries from "eslint-plugin-boundaries";
  *   page needs several features, its page.tsx combines them.
  * - Shared layers (components, hooks, lib) never import features or app.
  * - types may import other layers' types (`import type`) but no runtime code.
+ * - sanity (Studio schemas and config) is reachable only from app (the /studio
+ *   route). Site code reads content through lib/sanity, never the schemas, so
+ *   the Studio's large bundle can't leak into public pages.
  * Breaking a rule is a lint error, so CI fails instead of a reviewer having to
  * notice.
  */
@@ -25,6 +28,7 @@ const ELEMENTS = [
   { type: "constants", pattern: "src/constants", partialMatch: false },
   { type: "types", pattern: "src/types", partialMatch: false },
   { type: "styles", pattern: "src/styles", partialMatch: false },
+  { type: "sanity", pattern: "src/sanity", partialMatch: false },
 ];
 
 /** Shorthand for "may import elements of these types". */
@@ -39,6 +43,21 @@ const boundariesConfig = {
     "import/resolver": { typescript: { alwaysTryTypes: true } },
   },
   rules: {
+    // @sanity/icons v5 exports icons only from subpaths. The root entry still
+    // *declares* each icon, typed `never`, so TypeScript accepts the import
+    // and the Studio crashes at runtime. Only lint can catch it.
+    "no-restricted-imports": [
+      "error",
+      {
+        paths: [
+          {
+            name: "@sanity/icons",
+            message:
+              'Import each icon from its subpath: import { CogIcon } from "@sanity/icons/Cog".',
+          },
+        ],
+      },
+    ],
     // Every file in src/ must belong to a known layer, so no stray folders.
     "boundaries/no-unknown-files": "error",
     "boundaries/dependencies": [
@@ -57,6 +76,7 @@ const boundariesConfig = {
               "constants",
               "types",
               "styles",
+              "sanity",
             ),
           },
           {
@@ -82,6 +102,10 @@ const boundariesConfig = {
           { from: { element: { type: "lib" } }, allow: to("lib", "constants", "types") },
           { from: { element: { type: "constants" } }, allow: to("constants", "types") },
           { from: { element: { type: "styles" } }, allow: to("styles", "constants") },
+          {
+            from: { element: { type: "sanity" } },
+            allow: to("sanity", "lib", "constants", "types"),
+          },
           // types: type-only imports from any layer, never runtime code.
           {
             from: { element: { type: "types" } },
@@ -101,7 +125,15 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   boundariesConfig,
-  globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "coverage/**",
+    "next-env.d.ts",
+    // Written by `pnpm typegen`; CI checks it's up to date instead of linting it.
+    "src/types/sanity.generated.ts",
+  ]),
 ]);
 
 export default eslintConfig;

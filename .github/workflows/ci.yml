@@ -22,6 +22,10 @@ jobs:
     env:
       # A placeholder is enough for CI. Real values live in the Vercel project settings.
       NEXT_PUBLIC_SITE_URL: https://cztravis.example
+      # Public values (they're in every browser request); the build prerenders
+      # pages from this dataset.
+      NEXT_PUBLIC_SANITY_PROJECT_ID: oninmdzn
+      NEXT_PUBLIC_SANITY_DATASET: production
     steps:
       - uses: actions/checkout@v4
 
@@ -34,6 +38,14 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+
+      # Regenerate the Sanity types and fail if they differ from the committed
+      # file: a schema or query change must ship with its types.
+      - name: Sanity types are up to date
+        run: |
+          pnpm typegen
+          git diff --exit-code -- src/types/sanity.generated.ts
+
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm format:check

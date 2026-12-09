@@ -2,7 +2,8 @@
 
 Portfolio for CZ.Travis: graphic and motion design, and films in the making.
 Built with Next.js (App Router), TypeScript and Tailwind CSS v4. Content comes
-from Sanity (Phase 1). The design source is the Figma file "cz.travis Portfolio".
+from Sanity, edited in the Studio embedded at `/studio`. The design source is the
+Figma file "cz.travis Portfolio".
 
 ## Getting started
 
@@ -10,21 +11,28 @@ Requires Node 22+ and pnpm (the version is pinned in `package.json`).
 
 ```bash
 pnpm install
-cp .env.example .env.local
-pnpm dev
+cp .env.example .env.local   # then fill in NEXT_PUBLIC_SANITY_PROJECT_ID
+pnpm sanity login            # once per machine; the seed and typegen use it
+pnpm seed                    # optional: the copy from the Figma design
+pnpm dev                     # site at :3000, Studio at :3000/studio
 ```
+
+The Studio only loads from origins added to the project's CORS list
+(`pnpm sanity cors add http://localhost:3000 --credentials`).
 
 ## Scripts
 
-| Command          | What it does                                                   |
-| ---------------- | -------------------------------------------------------------- |
-| `pnpm dev`       | Start the dev server                                           |
-| `pnpm build`     | Production build (fails if environment variables are invalid)  |
-| `pnpm lint`      | ESLint, including the architecture boundary rules              |
-| `pnpm typecheck` | Generate route types, then type-check                          |
-| `pnpm format`    | Format with Prettier (Tailwind classes are sorted)             |
-| `pnpm test`      | Unit tests (Vitest)                                            |
-| `pnpm check`     | Lint, typecheck, format check and tests: the same checks as CI |
+| Command          | What it does                                                         |
+| ---------------- | -------------------------------------------------------------------- |
+| `pnpm dev`       | Start the dev server                                                 |
+| `pnpm build`     | Production build (fails if environment variables are invalid)        |
+| `pnpm lint`      | ESLint, including the architecture boundary rules                    |
+| `pnpm typecheck` | Generate route types, then type-check                                |
+| `pnpm format`    | Format with Prettier (Tailwind classes are sorted)                   |
+| `pnpm test`      | Unit tests (Vitest)                                                  |
+| `pnpm check`     | Lint, typecheck, format check and tests: the same checks as CI       |
+| `pnpm typegen`   | Regenerate `src/types/sanity.generated.ts` from schemas and queries  |
+| `pnpm seed`      | Create the Figma copy in Sanity. Never overwrites existing documents |
 
 ## Project structure
 
@@ -42,6 +50,7 @@ src/
   types/        Shared types.
   constants/    Fixed values (routes, navigation, site defaults). Nothing hard-coded.
   styles/       globals.css (design tokens) and fonts.ts.
+  sanity/       The Studio: schemas, sidebar structure, config. Only /studio imports it.
 ```
 
 Rules, enforced by ESLint (`eslint-plugin-boundaries`), so breaking one fails CI:
@@ -50,6 +59,14 @@ Rules, enforced by ESLint (`eslint-plugin-boundaries`), so breaking one fails CI
 - **Features never import from each other.** When a page needs several features, its `page.tsx` combines them.
 - `types/` may use `import type` from other layers, but never runtime code.
 - Every file in `src/` must belong to one of the folders above.
+- Site code reads content through `lib/sanity` (client, queries, `cachedSanity`), never
+  `src/sanity`, so the Studio's bundle stays out of public pages.
+
+Content types:
+
+- After changing a schema or a GROQ query, run `pnpm typegen` and commit the result.
+  CI fails if `src/types/sanity.generated.ts` is out of date.
+- Wrap every query in `defineQuery` so TypeGen finds it and types its result.
 
 DRY conventions:
 
