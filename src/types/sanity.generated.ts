@@ -555,19 +555,27 @@ export type AllSanitySchemaTypes =
 
 // Source: src/lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    description,    hero{ headline, subline },    email,    availability,    socials[]{ platform, url }  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    description,    hero{ headline, subline, image },    workIntro,    brandWorkIntro,    sideProjectsIntro,    notesIntro,    seriesName,    email,    availability,    replyTime,    services,    socials[]{ platform, url }  }
 export type SITE_SETTINGS_QUERY_RESULT = {
   title: string;
   description: string;
   hero: {
     headline: string;
     subline: string | null;
+    image: Figure | null;
   } | null;
+  workIntro: string | null;
+  brandWorkIntro: string | null;
+  sideProjectsIntro: string | null;
+  notesIntro: string | null;
+  seriesName: string | null;
   email: string | null;
   availability: {
     isOpen?: boolean;
     label?: string;
   } | null;
+  replyTime: string | null;
+  services: Array<string> | null;
   socials: Array<{
     platform: "behance" | "instagram" | "linkedin" | "vimeo" | "x" | "youtube";
     url: string;
@@ -577,7 +585,7 @@ export type SITE_SETTINGS_QUERY_RESULT = {
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline },\n    email,\n    availability,\n    socials[]{ platform, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline, image },\n    workIntro,\n    brandWorkIntro,\n    sideProjectsIntro,\n    notesIntro,\n    seriesName,\n    email,\n    availability,\n    replyTime,\n    services,\n    socials[]{ platform, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -8,11 +8,15 @@
  * `title` is the label people see and can change freely.
  */
 
-/** Side-project disciplines: the filter on Work → Side projects. */
+/**
+ * Side-project disciplines: the filter on Work → Side projects. `singular`
+ * is the caption label ("[Project title] · Poster · 2026"); `placeholder`
+ * names an empty image slot ("[MOTION PIECE, 3:2]"), both as in Figma.
+ */
 export const DISCIPLINES = [
-  { value: "poster", title: "Posters" },
-  { value: "motion", title: "Motion" },
-  { value: "identity", title: "Identity" },
+  { value: "poster", title: "Posters", singular: "Poster", placeholder: "Poster" },
+  { value: "motion", title: "Motion", singular: "Motion", placeholder: "Motion piece" },
+  { value: "identity", title: "Identity", singular: "Identity", placeholder: "Identity" },
 ] as const;
 
 /** Kinds of weekly brand deliverable. */

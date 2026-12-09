@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseClientEnv } from "@/lib/utils/envUtils";
+import { isDevToolingEnabled, parseClientEnv, parseServerEnv } from "@/lib/utils/envUtils";
 
 /** A complete, valid set of variables; each test overrides one of them. */
 const VALID = {
@@ -36,6 +36,37 @@ describe("parseClientEnv", () => {
     );
     expect(() => parseClientEnv({ ...VALID, NEXT_PUBLIC_SANITY_DATASET: "Production" })).toThrow(
       /dataset names/,
+    );
+  });
+});
+
+describe("isDevToolingEnabled", () => {
+  it("is on in development and on Vercel previews", () => {
+    expect(isDevToolingEnabled({ NODE_ENV: "development" })).toBe(true);
+    expect(isDevToolingEnabled({ NODE_ENV: "production", VERCEL_ENV: "preview" })).toBe(true);
+  });
+
+  it("is off in production, including a local production build", () => {
+    expect(isDevToolingEnabled({ NODE_ENV: "production", VERCEL_ENV: "production" })).toBe(false);
+    expect(isDevToolingEnabled({ NODE_ENV: "production" })).toBe(false);
+  });
+});
+
+describe("parseServerEnv", () => {
+  it("allows the revalidate secret to be missing, so builds without it succeed", () => {
+    expect(parseServerEnv({})).toEqual({});
+  });
+
+  it("accepts a secret of 32+ characters", () => {
+    const secret = "a".repeat(64);
+    expect(parseServerEnv({ SANITY_REVALIDATE_SECRET: secret })).toEqual({
+      SANITY_REVALIDATE_SECRET: secret,
+    });
+  });
+
+  it("rejects a short, guessable secret and names the variable", () => {
+    expect(() => parseServerEnv({ SANITY_REVALIDATE_SECRET: "hunter2" })).toThrow(
+      /SANITY_REVALIDATE_SECRET/,
     );
   });
 });

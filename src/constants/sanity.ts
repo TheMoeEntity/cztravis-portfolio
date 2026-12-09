@@ -36,3 +36,29 @@ export const STUDIO_UNCREATABLE_TYPES: ReadonlySet<string> = new Set([
 
 /** Studio template that creates a deliverable already linked to a chosen brand. */
 export const DELIVERABLE_BY_BRAND_TEMPLATE = "deliverable-by-brand";
+
+/**
+ * Cache tag on every Sanity read the site makes (added by `cachedSanity`).
+ * The publish webhook expires this one tag, so any publish refreshes all
+ * Sanity content, whether or not a visitor has the site open.
+ *
+ * Deliberately outside the "sanity:" prefix: the public SanityLive action
+ * only accepts sync tags (SYNC_TAG_PATTERN), so a stranger can't use it to
+ * expire everything at once. Only the signed webhook can.
+ */
+export const SANITY_CONTENT_TAG = "cms:content";
+
+/**
+ * Shape of the cache tags SanityLive sends: next-sanity's "sanity:" prefix
+ * plus a Sanity sync tag such as "s1:Q7C/KA". Anything else is rejected.
+ */
+export const SYNC_TAG_PATTERN = /^sanity:s\d+:[A-Za-z0-9+/=_-]{1,64}$/;
+
+/**
+ * Most tags one live event may expire. Real events carry a handful (one per
+ * query that touched the document); the cap bounds what a forged call costs.
+ */
+export const MAX_SYNC_TAGS_PER_EVENT = 100;
+
+/** Route the Sanity publish webhook calls (app/api/revalidate). */
+export const REVALIDATE_WEBHOOK_PATH = "/api/revalidate";

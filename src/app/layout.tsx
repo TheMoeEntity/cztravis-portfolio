@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 
 /*
  * The root layout only sets up the document: fonts, global CSS, metadata.
- * Site chrome (header, footer) arrives in Phase 2 as app/(site)/layout.tsx, so
- * the embedded Sanity Studio at /studio can sit outside it.
+ * Site chrome (the header) lives in app/(site)/layout.tsx, so the embedded
+ * Sanity Studio at /studio sits outside it.
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

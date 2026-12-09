@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countWords, slugify } from "@/lib/utils/textUtils";
+import { countWords, joinMeta, padIndex, slugify } from "@/lib/utils/textUtils";
 
 describe("countWords", () => {
   it("counts words across any whitespace", () => {
@@ -24,5 +24,23 @@ describe("slugify", () => {
 
   it("returns an empty string when nothing slug-safe is left", () => {
     expect(slugify("—")).toBe("");
+  });
+});
+
+describe("joinMeta", () => {
+  it("joins parts with a middle dot", () => {
+    expect(joinMeta(["Speakeasy", "Poster", "2026"])).toBe("Speakeasy · Poster · 2026");
+  });
+
+  it("skips missing and blank parts instead of leaving a stray dot", () => {
+    expect(joinMeta([null, "Poster", "  ", undefined, "2026"])).toBe("Poster · 2026");
+    expect(joinMeta([])).toBe("");
+  });
+});
+
+describe("padIndex", () => {
+  it("pads single digits to two", () => {
+    expect(padIndex(1)).toBe("01");
+    expect(padIndex(12)).toBe("12");
   });
 });

@@ -10,14 +10,21 @@ import { defineQuery } from "next-sanity";
  * The `_type` filter is what types the result.
  */
 
-/** Global settings: titles, hero, contact details. */
+/** Global settings: titles, hero, page intros, contact details. */
 export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_type == "siteSettings" && _id == "siteSettings"][0]{
     title,
     description,
-    hero{ headline, subline },
+    hero{ headline, subline, image },
+    workIntro,
+    brandWorkIntro,
+    sideProjectsIntro,
+    notesIntro,
+    seriesName,
     email,
     availability,
+    replyTime,
+    services,
     socials[]{ platform, url }
   }
 `);

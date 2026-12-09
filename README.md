@@ -20,6 +20,32 @@ pnpm dev                     # site at :3000, Studio at :3000/studio
 The Studio only loads from origins added to the project's CORS list
 (`pnpm sanity cors add http://localhost:3000 --credentials`).
 
+## Content freshness
+
+Pages are cached for up to a year and expired when content is published,
+through two channels:
+
+| Channel                   | Triggered by                         | Expires                             | Gap it covers                          |
+| ------------------------- | ------------------------------------ | ----------------------------------- | -------------------------------------- |
+| `<SanityLive />`          | A visitor's open tab                 | Only the queries the change touched | Instant updates for people watching    |
+| Webhook `/api/revalidate` | Sanity, server to server, on publish | Every Sanity read (`cms:content`)   | Publishing while nobody is on the site |
+
+Without the webhook, an edit published while nobody has the site open stays
+invisible. Set it up once per environment:
+
+1. Generate a secret: `openssl rand -hex 32`. Add it as
+   `SANITY_REVALIDATE_SECRET` in the host's environment variables (and in
+   `.env.local` to test locally).
+2. At sanity.io/manage → the project → API → Webhooks, create a webhook:
+   - URL: `https://<site>/api/revalidate`, dataset `production`
+   - Trigger on: Create, Update, Delete
+   - Filter: leave empty. Projection: `{_id, _type}`
+   - Drafts and versions: off (only published content changes the site)
+   - HTTP method POST, the newest API version offered, Secret: the value from step 1
+3. Publish any change and check the webhook's attempt log in the same screen
+   shows 200. A 401 means the secrets differ; a 500 means the site has no
+   secret set.
+
 ## Scripts
 
 | Command          | What it does                                                         |
@@ -83,9 +109,12 @@ DRY conventions:
 `src/styles/globals.css` is the single source of truth. The token names follow the
 Figma variable names:
 
-- Colours: `bg`, `surface`, `line`, `tan`, `ink`, `ink-muted`, `muted-01`.
-- Display type: `text-display-2xs` up to `text-display-2xl`, used with `font-display`.
+- Colours: `bg`, `surface`, `line`, `line-dark`, `tan` (with `tan-2`, `tan-3` for
+  placeholders), `ink`, `ink-muted`, `muted-01`.
+- Display type: `text-display-28` up to `text-display-180`, named by the size in the 1440px
+  Figma frame and used with `font-display`. Sizes are fluid below 1440px.
 - UI type: `text-body-lg`, `text-body`, `text-body-sm`, `text-ui`, `text-label`.
-- Layout: `px-gutter` (64px), `pt-section` (160px), `max-w-page` (1440px).
+- Layout: `px-gutter` (64px at 1440, 20px at 375), `pt-section` (160px, 96px on phones),
+  `max-w-page` (1440px).
 
 Tailwind's default palette is turned off, so off-brand colours fail to compile.

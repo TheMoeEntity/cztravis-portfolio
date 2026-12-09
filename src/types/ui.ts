@@ -1,0 +1,216 @@
+import type { SanityImageObject } from "next-sanity/image";
+import type { ReactNode } from "react";
+
+/*
+ * Prop types for the shared components in src/components. Feature components
+ * keep theirs in the feature's types.ts.
+ */
+
+// ---------- Media ----------
+
+/** Aspect ratios used by the design. Each layout slot picks one; editors never do. */
+export type AspectRatio = "1:1" | "4:5" | "2:3" | "3:2" | "16:9" | "21:9";
+
+/** An image as queries return it: asset, crop, hotspot and alt text. */
+export type MediaImage = SanityImageObject;
+
+/**
+ * Light frames sit on the page background (tan placeholders). Dark frames sit
+ * on the surface colour of the film band and film pages.
+ */
+export type MediaTone = "light" | "dark";
+
+/** Which of Figma's three placeholder tans to use, so neighbours never match. */
+export type PlaceholderShade = 1 | 2 | 3;
+
+export interface MediaFrameProps {
+  image?: MediaImage | null;
+  ratio: AspectRatio;
+  /** What belongs here, shown as "[LABEL, 4:5]" while there's no image. Omit for a bare block. */
+  label?: string;
+  tone?: MediaTone;
+  shade?: PlaceholderShade;
+  /** The accent dot Figma puts on hero placeholders. */
+  accent?: boolean;
+  /** Passed to next/image so the browser downloads the right width. */
+  sizes: string;
+  /** Preload: only for the largest image above the fold (next/image's `preload`). */
+  preload?: boolean;
+  className?: string;
+}
+
+// ---------- Type ----------
+
+export type HeadingLevel = "h1" | "h2" | "h3" | "p";
+
+/** Display sizes, named by their size in the 1440px Figma frame. */
+export type DisplaySize = 180 | 144 | 128 | 120 | 64 | 56 | 44 | 40 | 36 | 28;
+
+export interface DisplayHeadingProps {
+  as?: HeadingLevel;
+  size: DisplaySize;
+  children: ReactNode;
+  className?: string;
+}
+
+export interface EyebrowProps {
+  as?: HeadingLevel;
+  children: ReactNode;
+  className?: string;
+}
+
+export interface CaptionProps {
+  /** Joined with " · ". Empty parts are skipped. */
+  parts: readonly (string | null | undefined)[];
+  className?: string;
+}
+
+export interface TextLinkProps {
+  href: string;
+  children: ReactNode;
+  /** Muted links ("All", "All work") recede next to the copyright line. */
+  muted?: boolean;
+  className?: string;
+}
+
+// ---------- Lists and navigation ----------
+
+export interface MetaItem {
+  label: string;
+  value: ReactNode;
+}
+
+export interface MetaListProps {
+  items: readonly MetaItem[];
+  /** rows: label beside value (credits). columns: label above value (brand meta row). */
+  layout?: "rows" | "columns";
+  className?: string;
+}
+
+export interface NavItem {
+  label: string;
+  href: string;
+  /** The first URL segment this item owns, e.g. "work". */
+  segment: string;
+}
+
+export interface NavListProps {
+  /** The section the visitor is in, or null for none (the fallback render). */
+  activeSegment: string | null;
+}
+
+/** A link in a tab bar or filter row. The caller decides which one is active. */
+export interface SwitchItem {
+  label: string;
+  href: string;
+  isActive: boolean;
+}
+
+export interface TabItem extends SwitchItem {
+  count: number;
+}
+
+export interface TabNavProps {
+  label: string;
+  items: readonly TabItem[];
+}
+
+export interface FilterChipsProps {
+  label: string;
+  items: readonly SwitchItem[];
+}
+
+export interface AvailabilityBadgeProps {
+  isOpen: boolean;
+  label?: string | null;
+}
+
+export interface SectionHeaderProps {
+  title: string;
+  link?: { label: string; href: string };
+  className?: string;
+}
+
+// ---------- Layout ----------
+
+export interface ContainerProps {
+  children: ReactNode;
+  className?: string;
+}
+
+export interface LabeledSectionProps {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}
+
+export interface SocialLinkItem {
+  label: string;
+  url: string;
+}
+
+export interface CtaFooterProps {
+  email?: string | null;
+  availability: AvailabilityBadgeProps;
+  socials: readonly SocialLinkItem[];
+}
+
+export interface LinkFooterProps {
+  label: string;
+  href: string;
+}
+
+export interface NextItemFooterProps {
+  /** "Next project", "Next brand". */
+  eyebrow: string;
+  title: string;
+  href: string;
+  back: { label: string; href: string };
+}
+
+// ---------- Editorial grid ----------
+
+export interface GridSlot {
+  /** Columns out of 12 at desktop width. */
+  span: 3 | 4 | 5 | 6 | 7 | 8;
+  ratio: AspectRatio;
+}
+
+export type GridRecipe = readonly (readonly GridSlot[])[];
+
+/** An item and the grid slot it was given. */
+export interface SlottedItem<T> {
+  item: T;
+  slot: GridSlot;
+}
+
+export type GridRecipeName = "selected" | "sideProjects" | "deliverables";
+
+export interface EditorialItem {
+  key: string;
+  href?: string;
+  image?: MediaImage | null;
+  /** Placeholder label, e.g. "Poster" → "[POSTER, 4:5]". */
+  placeholderLabel: string;
+  caption: CaptionProps["parts"];
+}
+
+export interface EditorialGridProps {
+  recipe: GridRecipeName;
+  items: readonly EditorialItem[];
+}
+
+// ---------- Brand row ----------
+
+export interface BrandListProps {
+  brands: readonly BrandRowProps[];
+}
+
+export interface BrandRowProps {
+  /** 1-based position, shown as "01". */
+  index: number;
+  name: string;
+  href: string;
+  summary: string;
+  previews: readonly (MediaImage | null)[];
+}
