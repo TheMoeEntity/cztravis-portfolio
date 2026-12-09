@@ -38,3 +38,21 @@ export function splitEmail(email: string): [string, string] {
   const at = email.lastIndexOf("@");
   return at === -1 ? [email, ""] : [email.slice(0, at + 1), email.slice(at + 1)];
 }
+
+const HTML_ESCAPES: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+
+/** Makes text safe to put inside HTML (an email body, for instance). */
+export function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char] ?? char);
+}
+
+/** Collapses line breaks and runs of spaces, for one-line places like an email subject. */
+export function singleLine(text: string): string {
+  return text.replace(/\s+/g, " ").trim();
+}

@@ -150,6 +150,8 @@ export type Inquiry = {
   projectType?: string;
   message?: string;
   submittedAt?: string;
+  emailedAt?: string;
+  ipHash?: string;
 };
 
 export type FilmReference = {

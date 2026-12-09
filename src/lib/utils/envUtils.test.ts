@@ -69,4 +69,13 @@ describe("parseServerEnv", () => {
       /SANITY_REVALIDATE_SECRET/,
     );
   });
+
+  it("treats the contact form's variables as optional, and checks them when set", () => {
+    expect(() => parseServerEnv({ RESEND_API_KEY: "sk_live_wrong" })).toThrow(/RESEND_API_KEY/);
+    expect(() => parseServerEnv({ CONTACT_TO_EMAIL: "Travis" })).toThrow(/CONTACT_TO_EMAIL/);
+    expect(() => parseServerEnv({ INQUIRY_HASH_SALT: "short" })).toThrow(/INQUIRY_HASH_SALT/);
+    expect(parseServerEnv({ RESEND_API_KEY: "re_123", CONTACT_TO_EMAIL: "a@example.com" })).toEqual(
+      { RESEND_API_KEY: "re_123", CONTACT_TO_EMAIL: "a@example.com" },
+    );
+  });
 });

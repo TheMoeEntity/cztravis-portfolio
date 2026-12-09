@@ -39,6 +39,22 @@ export const CONTACT_FORM_LABELS = {
   send: "Send message",
 } as const;
 
+/** What the contact form says back. Field errors name the fix, not the rule. */
+export const CONTACT_MESSAGES = {
+  nameRequired: "Please tell me your name.",
+  nameTooLong: "That name is longer than 100 characters.",
+  emailInvalid: "That email doesn't look right. Check it for typos.",
+  projectTypeRequired: "Choose the closest project type.",
+  messageTooShort: "Tell me a little more about the project (a sentence or two).",
+  messageTooLong: "That's over 5,000 characters. Trim it a little, or email me directly.",
+  fixErrors: "Some fields need a look before this can be sent.",
+  tooMany: "You've sent a few messages in a row. Please wait 15 minutes, or email me directly.",
+  unavailable: "The form couldn't send just now. Please email me directly at",
+  sending: "Sending…",
+  successTitle: "Thanks, message received.",
+  successBody: "I read every message myself and reply from my own inbox.",
+} as const;
+
 /** "Written by …" under an essay's title. */
 export const AUTHOR_PREFIX = "Written by";
 

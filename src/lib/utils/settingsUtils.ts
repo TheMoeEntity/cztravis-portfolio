@@ -13,6 +13,11 @@ export function toSocialLinks(socials: NonNullable<Settings>["socials"]): Social
   }));
 }
 
+/** Travis's public email: Site settings, else the built-in address. */
+export function siteEmail(settings: Settings): string {
+  return settings?.email || CONTACT_EMAIL;
+}
+
 /**
  * Props for the footers and Contact. The email falls back to CONTACT_EMAIL, so
  * there's always a working address. Availability defaults to open: a missing
@@ -20,7 +25,7 @@ export function toSocialLinks(socials: NonNullable<Settings>["socials"]): Social
  */
 export function toCtaFooterProps(settings: Settings): CtaFooterProps {
   return {
-    email: settings?.email || CONTACT_EMAIL,
+    email: siteEmail(settings),
     availability: {
       isOpen: settings?.availability?.isOpen ?? true,
       label: settings?.availability?.label,

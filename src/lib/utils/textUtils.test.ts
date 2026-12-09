@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { splitEmail, countWords, joinMeta, padIndex, slugify } from "@/lib/utils/textUtils";
+import {
+  splitEmail,
+  countWords,
+  joinMeta,
+  padIndex,
+  slugify,
+  escapeHtml,
+  singleLine,
+} from "@/lib/utils/textUtils";
 
 describe("countWords", () => {
   it("counts words across any whitespace", () => {
@@ -52,5 +60,19 @@ describe("splitEmail", () => {
 
   it("keeps an address without an @ whole", () => {
     expect(splitEmail("nobody")).toEqual(["nobody", ""]);
+  });
+});
+
+describe("escapeHtml", () => {
+  it("escapes the five characters that matter in HTML", () => {
+    expect(escapeHtml(`<a href="x">Tom & Jerry's</a>`)).toBe(
+      "&lt;a href=&quot;x&quot;&gt;Tom &amp; Jerry&#39;s&lt;/a&gt;",
+    );
+  });
+});
+
+describe("singleLine", () => {
+  it("collapses line breaks and repeated spaces", () => {
+    expect(singleLine("  one\r\ntwo \t three  ")).toBe("one two three");
   });
 });
