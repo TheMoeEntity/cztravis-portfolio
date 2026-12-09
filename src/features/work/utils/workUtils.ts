@@ -13,6 +13,7 @@ import {
 import { padIndex } from "@/lib/utils/textUtils";
 import { ROUTES } from "@/constants/routes";
 import type {
+  BreakdownClip,
   DisciplineItem,
   Project,
   ProjectCard,
@@ -200,4 +201,11 @@ export function projectCredits(project: Project): MetaItem[] {
     { label: CREDIT_LABELS.year, value: project.year?.toString() ?? PLACEHOLDER_TEXT.year },
     { label: CREDIT_LABELS.client, value: project.credits?.client ?? PERSONAL_WORK_LABEL },
   ];
+}
+
+/** Motion project → the breakdown loops that have a clip uploaded. */
+export function breakdownClips(project: Project): BreakdownClip[] {
+  return (project.breakdown ?? []).flatMap(({ _key, label, poster, url, mimeType }) =>
+    url ? [{ key: _key, label: label ?? "", url, mimeType, poster }] : [],
+  );
 }

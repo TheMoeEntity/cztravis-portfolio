@@ -181,6 +181,10 @@ export interface EmailAddressProps {
 export interface LinkFooterProps {
   label: string;
   href: string;
+  /** 40 on index pages; the film page's "Follow this film in Notes" is 56. */
+  size?: 40 | 56;
+  /** Dark: the hairline colour of the film page's surface. */
+  tone?: MediaTone;
 }
 
 export interface NextItemFooterProps {

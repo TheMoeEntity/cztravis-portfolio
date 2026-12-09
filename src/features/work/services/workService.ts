@@ -51,7 +51,8 @@ const PROJECT_QUERY = defineQuery(`
   *[_type == "project" && slug.current == $slug][0]{
     _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,
     supportingImages, detailCrops, process[]{ _key, image, label }, processNote,
-    credits{ role, tools, client }
+    credits{ role, tools, client }, video,
+    breakdown[]{ _key, label, poster, "url": clip.asset->url, "mimeType": clip.asset->mimeType }
   }
 `);
 

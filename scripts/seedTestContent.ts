@@ -21,7 +21,14 @@
  * - Images are generated locally (gradients, no downloads) and uploaded only
  *   when something will be written. Sanity names assets by content hash, so
  *   a re-run reuses them instead of duplicating.
+ * - Breakdown loops are three tiny MP4s in scripts/assets/loops, made with
+ *   ffmpeg from its built-in generators (no footage, nothing licensed).
+ * - Videos are Blender Foundation open movies on Blender's own YouTube
+ *   channel (Creative Commons), standing in until Travis has his own.
  */
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
 import type { SanityClient } from "@sanity/client";
 import { getCliClient } from "sanity/cli";
 
@@ -73,18 +80,47 @@ const IMAGES = {
 } satisfies Record<string, GradientImageSpec>;
 
 type ImageKey = keyof typeof IMAGES;
-type AssetIds = Record<ImageKey, string>;
 
-async function uploadImages(client: SanityClient): Promise<AssetIds> {
-  const entries = await Promise.all(
-    (Object.keys(IMAGES) as ImageKey[]).map(async (key) => {
-      const asset = await client.assets.upload("image", gradientPng(IMAGES[key]), {
-        filename: `test-${key}.png`,
-      });
-      return [key, asset._id] as const;
-    }),
-  );
-  return Object.fromEntries(entries) as AssetIds;
+// ---------- Breakdown loops ----------
+
+const LOOPS_DIR = path.join(process.cwd(), "scripts/assets/loops");
+
+const CLIPS = {
+  gradient: "sample-gradient-pass.mp4",
+  cellular: "sample-cellular-texture.mp4",
+  fractal: "sample-fractal-zoom.mp4",
+} as const;
+
+type ClipKey = keyof typeof CLIPS;
+type AssetIds = Record<ImageKey | ClipKey, string>;
+
+const ASSET_KEYS = [...Object.keys(IMAGES), ...Object.keys(CLIPS)] as (ImageKey | ClipKey)[];
+
+// ---------- Videos (Blender open movies, CC BY) ----------
+
+const VIDEOS = {
+  bigBuckBunny: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
+  sintel: "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+  tearsOfSteel: "https://www.youtube.com/watch?v=R6MlUcmOul8",
+  spring: "https://www.youtube.com/watch?v=WhWc3b3KhnY",
+} as const;
+
+async function uploadAssets(client: SanityClient): Promise<AssetIds> {
+  const images = (Object.keys(IMAGES) as ImageKey[]).map(async (key) => {
+    const asset = await client.assets.upload("image", gradientPng(IMAGES[key]), {
+      filename: `test-${key}.png`,
+    });
+    return [key, asset._id] as const;
+  });
+  const clips = (Object.keys(CLIPS) as ClipKey[]).map(async (key) => {
+    const file = await readFile(path.join(LOOPS_DIR, CLIPS[key]));
+    const asset = await client.assets.upload("file", file, {
+      filename: CLIPS[key],
+      contentType: "video/mp4",
+    });
+    return [key, asset._id] as const;
+  });
+  return Object.fromEntries(await Promise.all([...images, ...clips])) as AssetIds;
 }
 
 // ---------- Content ----------
@@ -116,6 +152,38 @@ function testContent(assets: AssetIds): { documents: SeededDocument[]; fills: Fi
     alt,
     ...(caption ? { caption } : {}),
   });
+
+  const video = (url: string) => ({
+    _type: "videoEmbed" as const,
+    provider: "youtube" as const,
+    url,
+  });
+
+  const loop = (key: ClipKey, label: string, poster: ImageKey) =>
+    keyed(
+      {
+        _type: "loopClip" as const,
+        label,
+        clip: { _type: "file" as const, asset: { _type: "reference" as const, _ref: assets[key] } },
+        poster: figure(poster, `Sample still: ${label}`),
+      },
+      key,
+    );
+
+  // Motion projects: a video and three breakdown loops each.
+  const motionMedia = (url: string) => ({
+    video: video(url),
+    breakdown: [
+      loop("gradient", "Sample: gradient pass", "wide4"),
+      loop("cellular", "Sample: cellular texture", "wide2"),
+      loop("fractal", "Sample: fractal zoom", "wide3"),
+    ],
+  });
+
+  const MOTION_VIDEOS: Partial<Record<string, string>> = {
+    "signal-loop": VIDEOS.bigBuckBunny,
+    "paper-cuts": VIDEOS.tearsOfSteel,
+  };
 
   // ----- Side projects: seven, as many as Figma's side-projects grid shows.
 
@@ -180,6 +248,7 @@ function testContent(assets: AssetIds): { documents: SeededDocument[]; fills: Fi
         discipline === "motion" ? ["After Effects", "Premiere Pro"] : ["Photoshop", "Illustrator"],
       client: "Self-initiated",
     },
+    ...(discipline === "motion" ? motionMedia(MOTION_VIDEOS[id] ?? VIDEOS.bigBuckBunny) : {}),
   });
 
   const projects = [
@@ -333,6 +402,48 @@ function testContent(assets: AssetIds): { documents: SeededDocument[]; fills: Fi
       cover: figure("film1", "Sample episode still"),
       guestName: "Sample Guest",
       guestDiscipline: "Illustrator",
+      video: video(VIDEOS.sintel),
+      recordedOn: "2026-11-02",
+      runtime: "14:48",
+      episodeSummary:
+        "Sample summary: how one photograph became a poster, and why the guest still starts every piece the same way.",
+      chapters: [
+        keyed({ _type: "chapter" as const, start: "0:00", title: "Sample: introductions" }, "c1"),
+        keyed({ _type: "chapter" as const, start: "1:45", title: "Sample: the photograph" }, "c2"),
+        keyed({ _type: "chapter" as const, start: "4:30", title: "Sample: first drafts" }, "c3"),
+        keyed({ _type: "chapter" as const, start: "8:10", title: "Sample: what changed" }, "c4"),
+        keyed({ _type: "chapter" as const, start: "12:20", title: "Sample: advice" }, "c5"),
+      ],
+      pullQuote: "Sample quote: the first version is for you, the second one is for everyone else.",
+      guestWork: [
+        keyed(
+          {
+            _type: "guestWork" as const,
+            image: figure("tall1", "Sample guest poster 1"),
+            title: "Sample piece one",
+            year: 2024,
+          },
+          "g1",
+        ),
+        keyed(
+          {
+            _type: "guestWork" as const,
+            image: figure("tall2", "Sample guest poster 2"),
+            title: "Sample piece two",
+            year: 2025,
+          },
+          "g2",
+        ),
+        keyed(
+          {
+            _type: "guestWork" as const,
+            image: figure("tall4", "Sample guest poster 3"),
+            title: "Sample piece three",
+            year: 2026,
+          },
+          "g3",
+        ),
+      ],
       body: [
         paragraph(
           "e1",
@@ -394,6 +505,7 @@ function testContent(assets: AssetIds): { documents: SeededDocument[]; fills: Fi
       "Sample logline: a sign painter spends one last night finishing a mural nobody asked for.",
     statement: "Sample statement: a film about finishing things, and who we finish them for.",
     still: figure("film1", "Sample film still"),
+    video: video(VIDEOS.spring),
     poster: figure("poster", "Sample film poster"),
     storyboard: [
       keyed(
@@ -537,9 +649,7 @@ async function seedTestContent() {
   console.log(`Seeding test content into ${projectId}/${dataset}…`);
 
   // Plan with stand-in asset ids: only ids and field presence matter here.
-  const standIn = Object.fromEntries(
-    Object.keys(IMAGES).map((key) => [key, "pending"]),
-  ) as AssetIds;
+  const standIn = Object.fromEntries(ASSET_KEYS.map((key) => [key, "pending"])) as AssetIds;
   const planned = testContent(standIn);
   const { existing, missing } = await planSeed(client, planned.documents);
   const missingIds = new Set(missing.map(({ _id }) => _id));
@@ -559,8 +669,8 @@ async function seedTestContent() {
     return;
   }
 
-  console.log(`Uploading ${Object.keys(IMAGES).length} generated images…`);
-  const content = testContent(await uploadImages(client));
+  console.log(`Uploading ${ASSET_KEYS.length} generated images and clips…`);
+  const content = testContent(await uploadAssets(client));
   if (missing.length > 0) {
     await createAll(
       client,

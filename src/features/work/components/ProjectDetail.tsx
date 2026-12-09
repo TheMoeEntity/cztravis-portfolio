@@ -11,11 +11,14 @@ import { MetaList } from "@/components/ui/MetaList";
 import { LINK_LABELS, NEXT_LABELS, SECTION_LABELS } from "@/constants/copy";
 import { PLACEHOLDER_TEXT } from "@/constants/placeholders";
 import { ROUTES } from "@/constants/routes";
+import { VideoPlayer } from "@/components/shared/video/VideoPlayer";
+import { ProjectBreakdown } from "@/features/work/components/ProjectBreakdown";
 import { ProjectImages } from "@/features/work/components/ProjectImages";
 import { ProjectProcess } from "@/features/work/components/ProjectProcess";
 import { getProject, getSideProjects } from "@/features/work/services/workService";
 import type { ProjectDetailProps } from "@/features/work/types";
 import {
+  breakdownClips,
   processSlots,
   projectCredits,
   projectEyebrow,
@@ -23,13 +26,18 @@ import {
   projectImageSlots,
 } from "@/features/work/utils/workUtils";
 import { nextInCycle } from "@/lib/utils/collectionUtils";
+import { toVideoSource } from "@/lib/utils/playerUtils";
 import { joinMeta } from "@/lib/utils/textUtils";
 
 /**
- * A side project (the graphic template, Figma "Project detail"). Missing
- * optional content shows Figma's placeholders, so a half-filled project
- * still reads as designed. Motion projects use the same page for now; their
- * video sections arrive with the player in Phase 4.
+ * A side project (Figma "Project detail"). Missing optional content shows
+ * Figma's placeholders, so a half-filled project still reads as designed.
+ *
+ * Motion projects (no Figma frame of their own) keep the same frame and
+ * rhythm with motion in place of stills: the video replaces the cover (the
+ * cover becomes its poster), the breakdown loops replace the image grid and
+ * process row, and the process note sits where the process images were.
+ * A motion project without a video yet shows its cover, as a graphic one does.
  */
 export async function ProjectDetail({ params }: ProjectDetailProps) {
   const { slug } = await params;
@@ -38,6 +46,8 @@ export async function ProjectDetail({ params }: ProjectDetailProps) {
 
   const next = nextInCycle(projects, (p) => p._id === project._id);
   const images = projectImageSlots(project);
+  const isMotion = project.discipline === "motion";
+  const video = isMotion ? toVideoSource(project.video) : null;
 
   return (
     <>
@@ -49,14 +59,18 @@ export async function ProjectDetail({ params }: ProjectDetailProps) {
           intro={project.brief ?? PLACEHOLDER_TEXT.brief}
         />
         <Container>
-          <MediaFrame
-            image={project.cover}
-            ratio="3:2"
-            label="Cover"
-            accent
-            preload
-            sizes="(min-width: 1440px) 1312px, 100vw"
-          />
+          {video ? (
+            <VideoPlayer source={video} poster={project.cover} title={project.title} preload />
+          ) : (
+            <MediaFrame
+              image={project.cover}
+              ratio="3:2"
+              label="Cover"
+              accent
+              preload
+              sizes="(min-width: 1440px) 1312px, 100vw"
+            />
+          )}
         </Container>
         <Container className="py-30">
           <LabeledSection label={SECTION_LABELS.meaning}>
@@ -65,8 +79,23 @@ export async function ProjectDetail({ params }: ProjectDetailProps) {
             </DisplayHeading>
           </LabeledSection>
         </Container>
-        <ProjectImages supporting={images.supporting} crops={images.crops} />
-        <ProjectProcess steps={processSlots(project.process)} />
+        {isMotion ? (
+          <>
+            <ProjectBreakdown clips={breakdownClips(project)} />
+            {project.processNote && (
+              <Container className="pt-section">
+                <LabeledSection label={SECTION_LABELS.process}>
+                  <p className="max-w-160 text-body-lg">{project.processNote}</p>
+                </LabeledSection>
+              </Container>
+            )}
+          </>
+        ) : (
+          <>
+            <ProjectImages supporting={images.supporting} crops={images.crops} />
+            <ProjectProcess steps={processSlots(project.process)} />
+          </>
+        )}
         <Container className="py-30">
           <LabeledSection label={SECTION_LABELS.credits}>
             <div className="max-w-160 border-t border-line pt-6">

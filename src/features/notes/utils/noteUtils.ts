@@ -1,22 +1,26 @@
 import { NOTE_KINDS } from "@/constants/content";
-import { DEFAULT_SERIES_NAME, SECTION_LABELS, SERIES_DESCRIPTION } from "@/constants/copy";
+import {
+  DEFAULT_SERIES_NAME,
+  EPISODE_META_LABELS,
+  SECTION_LABELS,
+  SERIES_DESCRIPTION,
+} from "@/constants/copy";
 import { NOTE_PLACEHOLDER_KINDS, PLACEHOLDER_TEXT } from "@/constants/placeholders";
 import { ROUTES } from "@/constants/routes";
 import type {
+  GuestWorkItem,
   LatestNoteProps,
+  Note,
   NoteRowProps,
   NotesIndex,
   NotesTeaserProps,
   NoteSummary,
 } from "@/features/notes/types";
 import { formatShortDate } from "@/lib/utils/dateUtils";
+import { noteHref } from "@/lib/utils/routeUtils";
 import { joinMeta } from "@/lib/utils/textUtils";
 import type { LATEST_EPISODE_QUERY_RESULT } from "@/types/sanity.generated";
-
-/** URL of a note's page. */
-export function noteHref(slug: string): string {
-  return `${ROUTES.notes}/${slug}`;
-}
+import type { MetaItem } from "@/types/ui";
 
 /** Props for the Home notes teaser; the series line stands in until an episode exists. */
 export function toNotesTeaserProps(
@@ -87,4 +91,22 @@ export function toNotesIndex(
   };
   const rest = notes.filter((note) => note !== episode && note.slug);
   return { latest, archive: rest.length > 0 ? rest.map(toNoteRow) : archivePlaceholders() };
+}
+
+/** Episode page → the guest column: only the rows Travis filled in. */
+export function episodeMeta(note: Note): MetaItem[] {
+  const rows: [string, string | null | undefined][] = [
+    [EPISODE_META_LABELS.guest, note.guestName],
+    [EPISODE_META_LABELS.discipline, note.guestDiscipline],
+    [EPISODE_META_LABELS.recorded, note.recordedOn ? formatShortDate(note.recordedOn) : null],
+    [EPISODE_META_LABELS.runtime, note.runtime],
+  ];
+  return rows.flatMap(([label, value]) => (value ? [{ label, value }] : []));
+}
+
+/** Episode page → the guest's pieces, skipping any without a title. */
+export function guestWorkItems(note: Note): GuestWorkItem[] {
+  return (note.guestWork ?? []).flatMap(({ _key, image, title, year }) =>
+    title ? [{ key: _key, image, title, year }] : [],
+  );
 }

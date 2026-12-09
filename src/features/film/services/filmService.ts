@@ -1,7 +1,7 @@
 import { defineQuery } from "next-sanity";
 
 import { cachedSanity } from "@/lib/sanity/live";
-import type { FEATURED_FILM_QUERY_RESULT } from "@/types/sanity.generated";
+import type { FEATURED_FILM_QUERY_RESULT, FILM_PAGE_QUERY_RESULT } from "@/types/sanity.generated";
 
 /** Home film band: the featured film, else the most recently created one. */
 const FEATURED_FILM_QUERY = defineQuery(`coalesce(
@@ -15,6 +15,29 @@ const FEATURED_FILM_QUERY = defineQuery(`coalesce(
 export async function getFeaturedFilm(): Promise<FEATURED_FILM_QUERY_RESULT> {
   const { data } = await cachedSanity({
     query: FEATURED_FILM_QUERY,
+    perspective: "published",
+    stega: false,
+  });
+  return data;
+}
+
+/**
+ * The film page: the same film as the Home band, with everything the page
+ * shows, plus the newest note linked to it (for "Follow this film in Notes").
+ */
+const FILM_PAGE_QUERY = defineQuery(`coalesce(
+  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,
+  *[_type == "film"] | order(_createdAt desc)[0]
+){
+  _id, title, status, format, director, year, logline, statement, still, video,
+  storyboard[]{ _key, image, shot },
+  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]
+    | order(date desc)[0]{ "slug": slug.current }
+}`);
+
+export async function getFilmPage(): Promise<FILM_PAGE_QUERY_RESULT> {
+  const { data } = await cachedSanity({
+    query: FILM_PAGE_QUERY,
     perspective: "published",
     stega: false,
   });

@@ -142,6 +142,15 @@
   }
 
   /*
+   * Film pages sit on the darker surface from top to bottom, header
+   * included. The page marks itself; the header needs no prop, and since the
+   * marker is in the server HTML there is no flash of the wrong colour.
+   */
+  body:has([data-surface="film"]) {
+    background-color: var(--color-surface);
+  }
+
+  /*
    * One focus style for every link, button and field: the design has none,
    * and keyboard users must always see where they are. :focus-visible keeps
    * it off mouse clicks.

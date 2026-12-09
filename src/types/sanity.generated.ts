@@ -657,6 +657,30 @@ export type FEATURED_FILM_QUERY_RESULT = {
   }> | null;
 } | null;
 
+// Source: src/features/film/services/filmService.ts
+// Variable: FILM_PAGE_QUERY
+// Query: coalesce(  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,  *[_type == "film"] | order(_createdAt desc)[0]){  _id, title, status, format, director, year, logline, statement, still, video,  storyboard[]{ _key, image, shot },  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]    | order(date desc)[0]{ "slug": slug.current }}
+export type FILM_PAGE_QUERY_RESULT = {
+  _id: string;
+  title: string;
+  status: "inDevelopment" | "inProduction" | "postProduction" | "preProduction" | "released";
+  format: string | null;
+  director: string | null;
+  year: number | null;
+  logline: string | null;
+  statement: string | null;
+  still: Figure | null;
+  video: VideoEmbed | null;
+  storyboard: Array<{
+    _key: string;
+    image: Figure;
+    shot: string | null;
+  }> | null;
+  latestNote: {
+    slug: string;
+  } | null;
+} | null;
+
 // Source: src/features/notes/services/noteService.ts
 // Variable: LATEST_EPISODE_QUERY
 // Query: *[_type == "note" && kind == "episode" && defined(slug.current)] | order(date desc)[0]{    _id, title, "slug": slug.current, summary, cover  }
@@ -683,7 +707,7 @@ export type NOTES_QUERY_RESULT = Array<{
 
 // Source: src/features/notes/services/noteService.ts
 // Variable: NOTE_QUERY
-// Query: *[_type == "note" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, date, summary, cover, author, body  }
+// Query: *[_type == "note" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, date, summary, cover, author, body,    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,    chapters[]{ _key, start, title }, guestWork[]{ _key, image, title, year }, pullQuote  }
 export type NOTE_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -694,6 +718,24 @@ export type NOTE_QUERY_RESULT = {
   cover: Figure | null;
   author: string | null;
   body: RichText | null;
+  video: VideoEmbed | null;
+  guestName: string | null;
+  guestDiscipline: string | null;
+  recordedOn: string | null;
+  runtime: string | null;
+  episodeSummary: string | null;
+  chapters: Array<{
+    _key: string;
+    start: string;
+    title: string;
+  }> | null;
+  guestWork: Array<{
+    _key: string;
+    image: Figure;
+    title: string;
+    year: number | null;
+  }> | null;
+  pullQuote: string | null;
 } | null;
 
 // Source: src/features/work/services/workService.ts
@@ -732,7 +774,7 @@ export type SIDE_PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/features/work/services/workService.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,    credits{ role, tools, client }  }
+// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,    credits{ role, tools, client }, video,    breakdown[]{ _key, label, poster, "url": clip.asset->url, "mimeType": clip.asset->mimeType }  }
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -763,6 +805,14 @@ export type PROJECT_QUERY_RESULT = {
     tools: Array<string> | null;
     client: string | null;
   } | null;
+  video: VideoEmbed | null;
+  breakdown: Array<{
+    _key: string;
+    label: string;
+    poster: Figure | null;
+    url: string | null;
+    mimeType: string | null;
+  }> | null;
 } | null;
 
 // Source: src/lib/sanity/queries.ts
@@ -803,12 +853,13 @@ declare global {
     '\n  *[_type == "brand" && slug.current == $slug][0]{\n    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,\n    overview, cover, creditsNote,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)\n  }\n': BRAND_QUERY_RESULT;
     '\n  *[_type == "deliverable" && brand._ref == $brandId\n    && ($type == null || type == $type)\n    && ($beforeDate == null || date < $beforeDate || (date == $beforeDate && _id < $beforeId))\n  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, image }\n': DELIVERABLES_PAGE_QUERY_RESULT;
     'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, "slug": slug.current, status, format, logline, still, poster,\n  storyboard[]{ _key, image, shot }\n}': FEATURED_FILM_QUERY_RESULT;
+    'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, status, format, director, year, logline, statement, still, video,\n  storyboard[]{ _key, image, shot },\n  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]\n    | order(date desc)[0]{ "slug": slug.current }\n}': FILM_PAGE_QUERY_RESULT;
     '\n  *[_type == "note" && kind == "episode" && defined(slug.current)] | order(date desc)[0]{\n    _id, title, "slug": slug.current, summary, cover\n  }\n': LATEST_EPISODE_QUERY_RESULT;
     '\n  *[_type == "note" && defined(slug.current)] | order(date desc){\n    _id, title, "slug": slug.current, kind, date, summary, cover\n  }\n': NOTES_QUERY_RESULT;
-    '\n  *[_type == "note" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, date, summary, cover, author, body\n  }\n': NOTE_QUERY_RESULT;
+    '\n  *[_type == "note" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, date, summary, cover, author, body,\n    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,\n    chapters[]{ _key, start, title }, guestWork[]{ _key, image, title, year }, pullQuote\n  }\n': NOTE_QUERY_RESULT;
     '{\n  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].selectedWork[]->{\n    _id, title, "slug": slug.current, discipline, year, cover\n  },\n  "latest": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc)[0...5]{\n    _id, title, "slug": slug.current, discipline, year, cover\n  }\n}': SELECTED_WORK_QUERY_RESULT;
     '\n  *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){\n    _id, title, "slug": slug.current, discipline, year, cover\n  }\n': SIDE_PROJECTS_QUERY_RESULT;
-    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,\n    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,\n    credits{ role, tools, client }\n  }\n': PROJECT_QUERY_RESULT;
+    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,\n    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,\n    credits{ role, tools, client }, video,\n    breakdown[]{ _key, label, poster, "url": clip.asset->url, "mimeType": clip.asset->mimeType }\n  }\n': PROJECT_QUERY_RESULT;
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline, image },\n    workIntro,\n    brandWorkIntro,\n    sideProjectsIntro,\n    notesIntro,\n    seriesName,\n    email,\n    availability,\n    replyTime,\n    services,\n    socials[]{ platform, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
   }
 }

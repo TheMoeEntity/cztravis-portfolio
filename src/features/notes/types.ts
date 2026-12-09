@@ -1,5 +1,8 @@
 import type { NOTE_QUERY_RESULT, NOTES_QUERY_RESULT } from "@/types/sanity.generated";
+import type { ReactNode } from "react";
+
 import type { MediaImage } from "@/types/ui";
+import type { ChapterItem, VideoSource } from "@/types/video";
 
 export interface NoteRowProps {
   /** Stable React key (a document id, or a placeholder's position). */
@@ -58,4 +61,31 @@ export interface NotesIndex {
 
 export interface NoteDetailProps {
   params: Promise<{ slug: string }>;
+}
+
+/** Episode page: the player and chapters (one client island) with the page around them. */
+export interface EpisodePlayerProps {
+  source: VideoSource;
+  poster?: MediaImage | null;
+  title: string;
+  chapters: readonly ChapterItem[];
+  /** Left column (guest details), rendered on the server. */
+  aside: ReactNode;
+  /** Right column under the chapters (notes, quote, guest work), rendered on the server. */
+  children: ReactNode;
+}
+
+export interface GuestWorkItem {
+  key: string;
+  image?: MediaImage | null;
+  title: string;
+  year?: number | null;
+}
+
+export interface GuestWorkProps {
+  items: readonly GuestWorkItem[];
+}
+
+export interface NoteBodyProps {
+  note: Note;
 }

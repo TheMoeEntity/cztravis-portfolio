@@ -23,6 +23,11 @@ export const SECTION_LABELS = {
   questions: "Questions",
   latest: "Latest",
   archive: "Archive",
+  breakdown: "Breakdown",
+  chapters: "Chapters",
+  conversation: "The conversation",
+  guestWork: "The work we talked about",
+  processStoryboard: "Process · Storyboard",
 } as const;
 
 /** Contact form field labels and the send button (the form posts in Phase 5). */
@@ -45,6 +50,24 @@ export const NEXT_LABELS = {
   backToWork: "All work",
   note: "Next note",
   backToNotes: "All notes",
+} as const;
+
+/** Film page → Credits rows. */
+export const FILM_CREDIT_LABELS = {
+  director: "Director",
+  format: "Format",
+  year: "Year",
+} as const;
+
+/** Film page footer: links to the newest note about the film, else to Notes. */
+export const FOLLOW_FILM_LABEL = "Follow this film in Notes";
+
+/** Episode page → the guest column. */
+export const EPISODE_META_LABELS = {
+  guest: "Guest",
+  discipline: "Discipline",
+  recorded: "Recorded",
+  runtime: "Runtime",
 } as const;
 
 /** Breadcrumb over a brand's title. */
@@ -99,6 +122,7 @@ export const PAGE_TITLES = {
   notes: "Notes",
   about: "About",
   contact: "Contact",
+  film: "Film",
 } as const;
 
 /** Work index tabs, in Figma's order. */

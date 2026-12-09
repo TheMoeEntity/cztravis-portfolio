@@ -68,3 +68,16 @@ export interface ProjectCreditsProps {
 export interface ProjectDetailProps {
   params: Promise<{ slug: string }>;
 }
+
+/** Motion project → one breakdown loop, ready to play. */
+export interface BreakdownClip {
+  key: string;
+  label: string;
+  url: string;
+  mimeType?: string | null;
+  poster?: MediaImage | null;
+}
+
+export interface ProjectBreakdownProps {
+  clips: readonly BreakdownClip[];
+}

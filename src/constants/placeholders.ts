@@ -39,6 +39,11 @@ export const PLACEHOLDER_TEXT = {
   filmTitle: "[Film title]",
   logline: "[Logline: one or two sentences about the film.]",
   episodeTitle: "[Episode title]",
+  director: "[Your name]",
+  filmStatement:
+    "[Two or three sentences on why you are making this film and what you want it to feel like.]",
+  filmStill: "Film still or title card",
+  shotDescription: "[Shot description]",
 } as const;
 
 /**
