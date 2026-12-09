@@ -12,6 +12,7 @@ import type { ServerEnv } from "@/types/env";
 export function getServerEnv(): ServerEnv {
   return parseServerEnv({
     SANITY_REVALIDATE_SECRET: process.env.SANITY_REVALIDATE_SECRET,
+    SANITY_API_READ_TOKEN: process.env.SANITY_API_READ_TOKEN,
     SANITY_WRITE_TOKEN: process.env.SANITY_WRITE_TOKEN,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_FROM_EMAIL: process.env.CONTACT_FROM_EMAIL,

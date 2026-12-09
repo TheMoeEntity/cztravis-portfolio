@@ -46,6 +46,26 @@ invisible. Set it up once per environment:
    shows 200. A 401 means the secrets differ; a 500 means the site has no
    secret set.
 
+## Draft preview
+
+The Studio's **Preview** tab (Presentation tool) shows unpublished changes on
+the real site as you type. Clicking a page opens its document; opening a
+document lists the pages that use it. Visitors never see drafts: preview is
+turned on per browser by a cookie that only the Studio can get.
+
+Set it up once per environment:
+
+1. At sanity.io/manage → the project → API → Tokens, add a token with
+   **Viewer** permissions (never Editor: it reaches the browser during preview).
+2. Add it as `SANITY_API_READ_TOKEN` in the host's environment variables (and
+   in `.env.local`), then redeploy or restart.
+3. In the Studio, open **Preview**. Edit a field and the page updates without
+   publishing.
+
+Without the token, preview is off: `/api/draft-mode/enable` answers 503 and the
+public site is unaffected. Outside the Studio, a "Draft preview" bar shows
+while preview is on, with an **Exit preview** button.
+
 ## Scripts
 
 | Command          | What it does                                                         |

@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { draftMode } from "next/headers";
 
 import { parseSyncTags } from "@/lib/utils/sanityUtils";
 
@@ -23,10 +24,11 @@ import { parseSyncTags } from "@/lib/utils/sanityUtils";
  * This is a public endpoint (its id ships in the JS bundle), so the tags are
  * validated: only real sync tags, never the webhook's expire-everything tag.
  *
- * Phase 6 (draft preview): drafts bypass the cache, so in draft mode this
- * should return "refresh" instead, as next-sanity's default does.
+ * In draft preview there's no cache to expire (draft mode bypasses it), so
+ * it returns "refresh" and <SanityLive /> re-renders the page instead.
  */
-export async function expireSyncTags(unsafeTags: unknown): Promise<void> {
+export async function expireSyncTags(unsafeTags: unknown): Promise<void | "refresh"> {
+  if ((await draftMode()).isEnabled) return "refresh";
   for (const tag of parseSyncTags(unsafeTags)) {
     updateTag(tag);
   }

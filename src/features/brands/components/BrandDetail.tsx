@@ -20,7 +20,8 @@ import {
   getDeliverablesPage,
 } from "@/features/brands/services/brandService";
 import type { BrandDetailProps } from "@/features/brands/types";
-import { brandHref, brandMeta, brandNote } from "@/features/brands/utils/brandUtils";
+import { brandMeta, brandNote } from "@/features/brands/utils/brandUtils";
+import { brandHref } from "@/lib/utils/routeUtils";
 import { nextInCycle } from "@/lib/utils/collectionUtils";
 
 /**

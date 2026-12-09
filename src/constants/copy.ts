@@ -55,6 +55,14 @@ export const CONTACT_MESSAGES = {
   successBody: "I read every message myself and reply from my own inbox.",
 } as const;
 
+/** The bar shown while previewing drafts outside the Studio. */
+export const PREVIEW_COPY = {
+  label: "Draft preview",
+  status: "You're seeing unpublished changes.",
+  exit: "Exit preview",
+  unavailable: "Preview isn't set up: add SANITY_API_READ_TOKEN (see .env.example).",
+} as const;
+
 /** "Written by …" under an essay's title. */
 export const AUTHOR_PREFIX = "Written by";
 

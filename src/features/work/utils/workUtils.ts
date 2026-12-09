@@ -23,15 +23,11 @@ import type {
 } from "@/features/work/types";
 import type { Discipline } from "@/types/content";
 import type { EditorialItem, MediaImage, MetaItem, SwitchItem, TabItem } from "@/types/ui";
+import { projectHref } from "@/lib/utils/routeUtils";
 
 /** The discipline's option, or undefined for a value the list doesn't know. */
 function disciplineOf(value: string | null | undefined) {
   return DISCIPLINES.find((option) => option.value === value);
-}
-
-/** URL of a side project's page. */
-export function projectHref(slug: string): string {
-  return `${ROUTES.sideProjects}/${slug}`;
 }
 
 /** A project as a grid item: cover, link and "Title · Poster · 2026" caption. */

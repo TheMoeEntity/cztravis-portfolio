@@ -38,6 +38,13 @@ export const serverEnvSchema = z.object({
   // email directly, and the server logs which one is missing.
   // An Editor token for this project (sanity.io/manage → API → Tokens). It
   // saves inquiries; it never reaches the browser.
+  // A Viewer token (sanity.io/manage → API → Tokens) for draft preview. It
+  // reads drafts on the server, and is shared with the browser only during
+  // preview, so it must never be an Editor token.
+  SANITY_API_READ_TOKEN: z
+    .string()
+    .min(20, "Paste the whole token from sanity.io/manage")
+    .optional(),
   SANITY_WRITE_TOKEN: z.string().min(20, "Paste the whole token from sanity.io/manage").optional(),
   RESEND_API_KEY: z.string().startsWith("re_", "Resend keys start with re_").optional(),
   // Who the notification comes from: "Name <address>" on a domain verified in

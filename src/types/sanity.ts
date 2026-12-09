@@ -44,3 +44,19 @@ export interface RevalidateWebhookOptions {
   /** Wait for Sanity's eventual consistency before expiring (3s). Tests turn it off. */
   waitForConsistency?: boolean;
 }
+
+/** What draft mode changes about a Sanity read (nothing, outside preview). */
+export type PreviewOverrides = { perspective?: "drafts"; stega?: false };
+
+/** Fields the Presentation tool reads to find a slugged document's page. */
+export interface SlugLocationValue {
+  title?: string;
+  slug?: string;
+}
+
+/** Fields the Presentation tool reads to find a deliverable's brand page. */
+export interface DeliverableLocationValue {
+  title?: string;
+  brandName?: string;
+  brandSlug?: string;
+}

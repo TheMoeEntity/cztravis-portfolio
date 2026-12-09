@@ -13,11 +13,13 @@
  */
 import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
 import { structureTool } from "sanity/structure";
 
 import { SANITY_API_VERSION, STUDIO_BASE_PATH } from "@/constants/sanity";
 import { SITE_NAME } from "@/constants/site";
 import { clientEnv } from "@/lib/env";
+import { presentationOptions } from "@/sanity/presentation";
 import { schemaTypes } from "@/sanity/schemaTypes";
 import { documentActions, templates } from "@/sanity/singletons";
 import { structure } from "@/sanity/structure";
@@ -30,5 +32,9 @@ export default defineConfig({
   dataset: clientEnv.NEXT_PUBLIC_SANITY_DATASET,
   schema: { types: schemaTypes, templates },
   document: { actions: documentActions },
-  plugins: [structureTool({ structure }), visionTool({ defaultApiVersion: SANITY_API_VERSION })],
+  plugins: [
+    structureTool({ structure }),
+    presentationTool(presentationOptions),
+    visionTool({ defaultApiVersion: SANITY_API_VERSION }),
+  ],
 });

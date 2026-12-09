@@ -22,11 +22,11 @@ import {
   processSlots,
   projectCredits,
   projectEyebrow,
-  projectHref,
   projectImageSlots,
 } from "@/features/work/utils/workUtils";
 import { nextInCycle } from "@/lib/utils/collectionUtils";
 import { toVideoSource } from "@/lib/utils/playerUtils";
+import { projectHref } from "@/lib/utils/routeUtils";
 import { joinMeta } from "@/lib/utils/textUtils";
 
 /**

@@ -27,11 +27,7 @@ import type {
 } from "@/features/brands/types";
 import type { DeliverableType } from "@/types/content";
 import type { BrandRowProps, EditorialItem, MetaItem } from "@/types/ui";
-
-/** URL of a brand's page. */
-export function brandHref(slug: string): string {
-  return `${ROUTES.brandWork}/${slug}`;
-}
+import { brandHref } from "@/lib/utils/routeUtils";
 
 /**
  * "Weekly deliverables Social · Posters", in the fixed type order (not the

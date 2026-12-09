@@ -8,6 +8,9 @@ export const SANITY_API_VERSION = "2026-12-01";
 /** Route the embedded Studio is served from (see app/studio). */
 export const STUDIO_BASE_PATH = "/studio";
 
+/** The Presentation tool opens this to start a draft preview (app/api/draft-mode/enable). */
+export const DRAFT_MODE_ENABLE_PATH = "/api/draft-mode/enable";
+
 /**
  * Fixed document ids for singletons (documents there is only ever one of).
  * A fixed id lets queries fetch them directly (`*[_id == "siteSettings"][0]`),

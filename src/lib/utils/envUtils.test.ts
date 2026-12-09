@@ -78,4 +78,14 @@ describe("parseServerEnv", () => {
       { RESEND_API_KEY: "re_123", CONTACT_TO_EMAIL: "a@example.com" },
     );
   });
+
+  it("treats the preview read token as optional, and rejects a truncated paste", () => {
+    expect(() => parseServerEnv({ SANITY_API_READ_TOKEN: "sk123" })).toThrow(
+      /SANITY_API_READ_TOKEN/,
+    );
+    const token = "sk".padEnd(40, "x");
+    expect(parseServerEnv({ SANITY_API_READ_TOKEN: token })).toEqual({
+      SANITY_API_READ_TOKEN: token,
+    });
+  });
 });
