@@ -111,7 +111,7 @@ const locations = {
 /**
  * The preview runs on this same site (the Studio lives at /studio), so the
  * origin is the Studio's own. Opening the tool calls the draft-mode route,
- * which checks the Studio's one-time secret before turning preview on.
+ * which checks the Studio's short-lived secret before turning preview on.
  */
 export const presentationOptions: PresentationPluginOptions = {
   title: "Preview",

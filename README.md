@@ -39,7 +39,9 @@ invisible. Set it up once per environment:
 2. At sanity.io/manage → the project → API → Webhooks, create a webhook:
    - URL: `https://<site>/api/revalidate`, dataset `production`
    - Trigger on: Create, Update, Delete
-   - Filter: leave empty. Projection: `{_id, _type}`
+   - Filter: `_type != "inquiry"`. Contact-form submissions are documents
+     too, and without the filter each one would expire every cached page.
+   - Projection: `{_id, _type}`
    - Drafts and versions: off (only published content changes the site)
    - HTTP method POST, the newest API version offered, Secret: the value from step 1
 3. Publish any change and check the webhook's attempt log in the same screen
