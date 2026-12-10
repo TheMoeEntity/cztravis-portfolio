@@ -18,6 +18,11 @@ const SPACING_CLASS: Record<NonNullable<PageHeaderProps["spacing"]>, string> = {
  * The top of every index and detail page: a large title (with an optional
  * label above it) on the left, the intro line bottom-right (Figma: 96px
  * above, 48 or 64 below).
+ *
+ * Side by side only from 1024px: on a 768px tablet the title's half was
+ * ~260px wide, so a long title ("Sample episode: A poster from one
+ * photograph") broke into five lines beside a squeezed intro. Below 1024
+ * the intro sits under the title instead.
  */
 export function PageHeader({
   title,
@@ -29,7 +34,7 @@ export function PageHeader({
   return (
     <header>
       <Container
-        className={`flex flex-col gap-8 pt-24 md:flex-row md:items-end md:justify-between md:gap-16 ${SPACING_CLASS[spacing]}`}
+        className={`flex flex-col gap-8 pt-24 lg:flex-row lg:items-end lg:justify-between lg:gap-16 ${SPACING_CLASS[spacing]}`}
       >
         <div className={`flex max-w-208 flex-col ${TITLE_GAP_CLASS[size]}`}>
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}

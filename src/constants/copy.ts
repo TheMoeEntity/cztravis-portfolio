@@ -55,6 +55,13 @@ export const CONTACT_MESSAGES = {
   successBody: "I read every message myself and reply from my own inbox.",
 } as const;
 
+/** The mobile nav overlay's button and dialog. */
+export const MENU_LABELS = {
+  open: "Menu",
+  close: "Close",
+  dialog: "Site menu",
+} as const;
+
 /** The bar shown while previewing drafts outside the Studio. */
 export const PREVIEW_COPY = {
   label: "Draft preview",

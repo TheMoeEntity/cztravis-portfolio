@@ -8,11 +8,15 @@ import { LINK_LABELS } from "@/constants/copy";
 import { joinMeta } from "@/lib/utils/textUtils";
 import type { NotesTeaserProps } from "@/features/notes/types";
 
-/** Home → Notes teaser: the latest episode's thumbnail beside its title. */
+/**
+ * Home → Notes teaser: the latest episode's thumbnail beside its title, from
+ * 1024px. On a 768px tablet the title's column was too narrow for its
+ * display size (five lines, one word each), so below 1024 it stacks.
+ */
 export function NotesTeaser({ label, title, summary, href, thumbnail }: NotesTeaserProps) {
   return (
     <section className="py-section">
-      <Container className="grid items-center gap-10 md:grid-cols-[728fr_520fr] md:gap-16">
+      <Container className="grid items-center gap-10 lg:grid-cols-[728fr_520fr] lg:gap-16">
         <MediaFrame
           image={thumbnail}
           ratio="16:9"

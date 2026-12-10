@@ -11,7 +11,11 @@ import { SERVICES_PLACEHOLDER } from "@/constants/placeholders";
 
 export const metadata = { title: PAGE_TITLES.contact };
 
-/** Contact (Figma "Contact"): details beside the form, then the minimal footer. */
+/**
+ * Contact (Figma "Contact"): details beside the form, then the minimal
+ * footer. Side by side from 1024px; below that the details sit above the
+ * form, which also gives the large email address room to stay on one line.
+ */
 export default async function ContactPage() {
   const settings = await getSiteSettings();
   const { email, availability, socials } = toCtaFooterProps(settings);
@@ -20,7 +24,7 @@ export default async function ContactPage() {
     <>
       <main>
         <PageHeader title={PAGE_TITLES.contact} />
-        <Container className="grid gap-16 pb-section md:grid-cols-[520fr_728fr]">
+        <Container className="grid gap-16 pb-section lg:grid-cols-[520fr_728fr]">
           <ContactDetails
             email={email}
             availability={availability}

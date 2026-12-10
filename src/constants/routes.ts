@@ -26,6 +26,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 /**
+ * Where the header switches from the "Menu" overlay to inline links:
+ * Tailwind's `md` (48rem, 768px). The CSS uses `md:`; this is the same
+ * breakpoint for code that must react to it (closing an open menu when a
+ * tablet rotates to landscape).
+ */
+export const INLINE_NAV_MEDIA_QUERY = "(min-width: 48rem)";
+
+/**
  * Slug returned by generateStaticParams when a collection is empty. Cache
  * Components refuses an empty list (it needs one sample to validate the
  * route at build time), so the build gets this instead and the page answers

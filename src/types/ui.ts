@@ -95,9 +95,23 @@ export interface NavItem {
   segment: string;
 }
 
-export interface NavListProps {
+/** "inline": the header row (768px and up). "overlay": the mobile menu's big links. */
+export type NavVariant = "inline" | "overlay";
+
+export interface NavLinksProps {
+  variant?: NavVariant;
+}
+
+export interface NavListProps extends NavLinksProps {
   /** The section the visitor is in, or null for none (the fallback render). */
   activeSegment: string | null;
+}
+
+export interface MobileMenuProps {
+  email: string;
+  socials: readonly SocialLinkItem[];
+  /** The nav links, rendered by the server (see SiteHeader). */
+  children: ReactNode;
 }
 
 /** A link in a tab bar or filter row. The caller decides which one is active. */

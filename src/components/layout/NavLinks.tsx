@@ -4,7 +4,16 @@ import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 
 import { NAV_ITEMS } from "@/constants/routes";
-import type { NavListProps } from "@/types/ui";
+import type { NavLinksProps, NavListProps, NavVariant } from "@/types/ui";
+
+/** List and link styles for each place the nav appears. */
+const VARIANT_CLASSES: Record<NavVariant, { list: string; link: string }> = {
+  inline: { list: "flex gap-5 md:gap-10", link: "text-ui underline-offset-4" },
+  overlay: {
+    list: "flex flex-col gap-3",
+    link: "font-display text-display-56 underline-offset-8 decoration-1",
+  },
+};
 
 /**
  * The nav links, underlined on the section you're in. Reads the active
@@ -15,14 +24,15 @@ import type { NavListProps } from "@/types/ui";
  * highlighted as the Suspense fallback, for pages whose URL isn't known at
  * build time.
  */
-export function NavLinks() {
+export function NavLinks({ variant = "inline" }: NavLinksProps) {
   const segment = useSelectedLayoutSegment();
-  return <NavList activeSegment={segment} />;
+  return <NavList activeSegment={segment} variant={variant} />;
 }
 
-export function NavList({ activeSegment }: NavListProps) {
+export function NavList({ activeSegment, variant = "inline" }: NavListProps) {
+  const classes = VARIANT_CLASSES[variant];
   return (
-    <ul className="flex gap-5 md:gap-10">
+    <ul className={classes.list}>
       {NAV_ITEMS.map(({ label, href, segment }) => {
         const isActive = segment === activeSegment;
         return (
@@ -30,7 +40,7 @@ export function NavList({ activeSegment }: NavListProps) {
             <Link
               href={href}
               aria-current={isActive ? "page" : undefined}
-              className={`text-ui underline-offset-4 ${isActive ? "underline" : "hover:underline"}`}
+              className={`${classes.link} ${isActive ? "underline" : "hover:underline"}`}
             >
               {label}
             </Link>

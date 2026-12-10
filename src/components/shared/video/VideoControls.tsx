@@ -23,6 +23,16 @@ const BUTTON_CLASS =
  * On phones the scrubber takes a full row above the buttons, so it's wide
  * enough to drag; from tablet up it sits inline between time and mute.
  *
+ * The DOM order (play, time, scrubber, mute, full screen) is deliberate and
+ * the same at every width: it's the order Tab and screen readers follow.
+ * On phones `order-first` moves the scrubber up visually only, so focus
+ * goes Play → scrubber while the scrubber is drawn above Play. That is
+ * acceptable: the order still makes sense (WCAG 2.4.3 asks for a meaningful
+ * order, not a pixel match), phone screen readers follow the DOM anyway,
+ * and keyboard users on tablets and up (768px+) get an exact match. Putting
+ * the scrubber first in the DOM would move the mismatch to desktop, where
+ * most keyboard users are.
+ *
  * It stays visible while paused, on hover, while focus is inside the player
  * (so keyboard users always see where they are), and always on touch
  * screens, which have no hover.

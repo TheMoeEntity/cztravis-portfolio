@@ -143,11 +143,25 @@
 
   /*
    * Film pages sit on the darker surface from top to bottom, header
-   * included. The page marks itself; the header needs no prop, and since the
-   * marker is in the server HTML there is no flash of the wrong colour.
+   * included, and so does the mobile menu that covers it. The page marks
+   * itself; the header needs no prop, and since the marker is in the server
+   * HTML there is no flash of the wrong colour.
    */
-  body:has([data-surface="film"]) {
+  #site-menu {
+    background-color: var(--color-bg);
+  }
+
+  body:has([data-surface="film"]),
+  body:has([data-surface="film"]) #site-menu {
     background-color: var(--color-surface);
+  }
+
+  /*
+   * While the mobile menu is open, the page behind it must not scroll: on
+   * phones a swipe inside the menu would otherwise move the page underneath.
+   */
+  html:has(#site-menu[open]) {
+    overflow: hidden;
   }
 
   /*
