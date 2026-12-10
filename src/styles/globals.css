@@ -128,6 +128,13 @@
   --spacing-gutter: clamp(1.25rem, 0.2817rem + 4.1315vw, 4rem); /* 64px at 1440, 20px at 375 */
   --spacing-section: clamp(6rem, 4.5915rem + 6.0094vw, 10rem); /* 160px at 1440, 96px at 375 */
   --container-page: 90rem; /* 1440px: the Figma frame width */
+
+  /*
+   * Where the header's five links fit inline: 393px, an iPhone 15/16 and
+   * most current phones. Below it (small phones, 320-392px) a hamburger
+   * opens the full-screen menu. Gives the `nav:` variant.
+   */
+  --breakpoint-nav: 24.5625rem;
 }
 
 @layer base {

@@ -19,6 +19,7 @@ export function PreviewBanner() {
 
   return (
     <aside
+      data-preview-banner
       aria-label={PREVIEW_COPY.label}
       className="fixed inset-x-4 bottom-4 z-50 flex flex-wrap items-center justify-between gap-4 bg-ink px-5 py-3 text-bg md:inset-x-auto md:right-6 md:bottom-6"
     >

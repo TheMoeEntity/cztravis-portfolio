@@ -57,10 +57,13 @@ export const CONTACT_MESSAGES = {
 
 /** The mobile nav overlay's button and dialog. */
 export const MENU_LABELS = {
-  open: "Menu",
-  close: "Close",
+  open: "Open menu",
+  close: "Close menu",
   dialog: "Site menu",
 } as const;
+
+/** The floating button that returns to the top of the page. */
+export const SCROLL_TOP_LABEL = "Back to top";
 
 /** The bar shown while previewing drafts outside the Studio. */
 export const PREVIEW_COPY = {

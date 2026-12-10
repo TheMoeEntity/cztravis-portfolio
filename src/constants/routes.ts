@@ -26,12 +26,21 @@ export const NAV_ITEMS: readonly NavItem[] = [
 ];
 
 /**
- * Where the header switches from the "Menu" overlay to inline links:
- * Tailwind's `md` (48rem, 768px). The CSS uses `md:`; this is the same
- * breakpoint for code that must react to it (closing an open menu when a
- * tablet rotates to landscape).
+ * Where the header switches from the hamburger menu to inline links: 393px,
+ * the `nav` breakpoint in globals.css (--breakpoint-nav). The CSS uses
+ * `nav:`; this is the same breakpoint for code that must react to it
+ * (closing an open menu when a phone rotates to landscape).
  */
-export const INLINE_NAV_MEDIA_QUERY = "(min-width: 48rem)";
+/**
+ * The header's id: "Back to top" links to it and moves focus there, so the
+ * next Tab starts from the top of the page.
+ */
+export const SITE_TOP_ID = "site-top";
+
+/** How far down (in screen heights) before "Back to top" appears. */
+export const SCROLL_TOP_THRESHOLD_SCREENS = 1;
+
+export const INLINE_NAV_MEDIA_QUERY = "(min-width: 24.5625rem)";
 
 /**
  * Slug returned by generateStaticParams when a collection is empty. Cache

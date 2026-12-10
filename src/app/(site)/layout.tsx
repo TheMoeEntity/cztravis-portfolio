@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { LiveContent } from "@/components/layout/LiveContent";
+import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
 /*
@@ -20,6 +21,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
     <>
       <SiteHeader />
       {children}
+      <ScrollTopButton />
       <Suspense fallback={null}>
         <LiveContent />
       </Suspense>

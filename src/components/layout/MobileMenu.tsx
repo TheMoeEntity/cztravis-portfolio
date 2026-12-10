@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import { Container } from "@/components/layout/Container";
+import { CloseIcon, MenuIcon } from "@/components/layout/SiteIcons";
 import { WORDMARK } from "@/constants/brand";
 import { MENU_LABELS } from "@/constants/copy";
 import { INLINE_NAV_MEDIA_QUERY, ROUTES } from "@/constants/routes";
@@ -12,9 +13,14 @@ import type { MobileMenuProps } from "@/types/ui";
 
 const MENU_ID = "site-menu";
 
+const ICON_BUTTON_CLASS =
+  "-my-1.5 -mr-2 flex size-10 items-center justify-center rounded-full transition-colors hover:bg-ink/10";
+
 /**
- * The phone and small-tablet nav: a "Menu" button that opens the links full
- * screen. Hidden from 768px up, where the header shows them inline.
+ * The small-phone nav: a hamburger button that opens the links full screen.
+ * Hidden from 393px up (the `nav` breakpoint), where the header shows them
+ * inline; below that the five links don't fit (at 320px they ran 28px off
+ * screen).
  *
  * Built on a native modal <dialog> rather than a styled div, because the
  * browser then does the hard accessibility work itself: the page behind
@@ -25,7 +31,10 @@ const MENU_ID = "site-menu";
  * their darker surface colour like the rest of the page.
  *
  * The panel repeats the header row (wordmark left, button right) in the
- * same place, so opening it looks like "Menu" turning into "Close".
+ * same place, so opening it looks like the hamburger turning into a cross.
+ * Icon-only buttons, so each has an aria-label; they're 40px tap targets
+ * with negative margins, so the icon lines up with the gutter and the
+ * header stays 84px tall.
  */
 export function MobileMenu({ email, socials, children }: MobileMenuProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -37,7 +46,7 @@ export function MobileMenu({ email, socials, children }: MobileMenuProps) {
   };
   const close = () => dialogRef.current?.close();
 
-  // Rotating a tablet past 768px hides this component with CSS. An open
+  // Rotating a phone past 393px hides this component with CSS. An open
   // modal would then be invisible but still make the page inert, so close it.
   useEffect(() => {
     const query = window.matchMedia(INLINE_NAV_MEDIA_QUERY);
@@ -55,16 +64,17 @@ export function MobileMenu({ email, socials, children }: MobileMenuProps) {
   };
 
   return (
-    <div className="md:hidden">
+    <div className="nav:hidden">
       <button
         type="button"
         onClick={open}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         aria-controls={MENU_ID}
-        className="text-ui underline-offset-4 hover:underline"
+        aria-label={MENU_LABELS.open}
+        className={ICON_BUTTON_CLASS}
       >
-        {MENU_LABELS.open}
+        <MenuIcon />
       </button>
 
       <dialog
@@ -88,9 +98,10 @@ export function MobileMenu({ email, socials, children }: MobileMenuProps) {
               type="button"
               onClick={close}
               autoFocus
-              className="text-ui underline-offset-4 hover:underline"
+              aria-label={MENU_LABELS.close}
+              className={ICON_BUTTON_CLASS}
             >
-              {MENU_LABELS.close}
+              <CloseIcon />
             </button>
           </Container>
 

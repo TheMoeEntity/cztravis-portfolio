@@ -12,6 +12,17 @@ import type { FilmBandProps } from "@/features/film/types";
 /**
  * Home → the film band, on the darker surface: a 16:9 still with the title
  * set over it, then a rail with the poster, storyboard and logline.
+ *
+ * The title sits over the still only from 768px. On a phone the still is
+ * ~160px tall but the title wraps to four 56px lines, so it rose out of the
+ * top of the image and covered the "Film" label; below 768 it goes under
+ * the still instead.
+ *
+ * From 768px the still and the title share one grid cell (both in row 1,
+ * column 1) instead of the title being absolutely positioned. An absolute
+ * box can't make its parent grow, so a long title escaped upward; in a grid
+ * cell the row grows to fit the taller of the two, and `h-full` stretches
+ * the still to match (the image crops, it doesn't distort).
  */
 export function FilmBand({ title, meta, logline, href, still, poster, storyboard }: FilmBandProps) {
   return (
@@ -19,14 +30,15 @@ export function FilmBand({ title, meta, logline, href, still, poster, storyboard
       <Container className="flex flex-col gap-10">
         <Eyebrow as="h2">{SECTION_LABELS.film}</Eyebrow>
         <div className="flex flex-col gap-20">
-          <div className="relative">
+          <div className="flex flex-col gap-6 md:grid md:gap-0">
             <MediaFrame
               image={still}
               ratio="16:9"
               tone="dark"
               sizes="(min-width: 1440px) 1312px, 100vw"
+              className="md:col-start-1 md:row-start-1 md:h-full"
             />
-            <div className="absolute inset-x-0 bottom-0 flex flex-col gap-4 p-6 md:p-12">
+            <div className="flex flex-col gap-4 md:col-start-1 md:row-start-1 md:self-end md:p-12">
               <Caption parts={meta} />
               <DisplayHeading as="h3" size={144}>
                 <Link href={href}>{title}</Link>
