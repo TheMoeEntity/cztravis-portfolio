@@ -78,7 +78,7 @@ while preview is on, with an **Exit preview** button.
 | `pnpm typecheck`   | Generate route types, then type-check                                |
 | `pnpm format`      | Format with Prettier (Tailwind classes are sorted)                   |
 | `pnpm test`        | Unit tests (Vitest)                                                  |
-| `pnpm check`       | Lint, typecheck, format check and tests: the same checks as CI       |
+| `pnpm check`       | Lint, typecheck, format check and tests. Run it before every push    |
 | `pnpm e2e`         | Browser tests and axe on every route. Run `pnpm build` first         |
 | `pnpm e2e:install` | Download the Chromium and WebKit builds Playwright drives (once)     |
 | `pnpm typegen`     | Regenerate `src/types/sanity.generated.ts` from schemas and queries  |
@@ -97,8 +97,7 @@ Chrome and in an iPhone profile on WebKit (Safari's engine):
 Two rules keep them safe and stable:
 
 - **They never send a real inquiry.** The form test fills the hidden honeypot,
-  so the server answers "sent" before touching Sanity or Resend. CI also has
-  no write token or Resend key.
+  so the server answers "sent" before touching Sanity or Resend.
 - **YouTube is faked** (`e2e/fixtures/fake-youtube-api.js`). The test checks
   our controls and chapters, not YouTube's embed, which needs the network and
   can show consent screens. Check the real embed by hand before launch.
@@ -163,7 +162,7 @@ src/
   sanity/       The Studio: schemas, sidebar structure, config. Only /studio imports it.
 ```
 
-Rules, enforced by ESLint (`eslint-plugin-boundaries`), so breaking one fails CI:
+Rules, enforced by ESLint (`eslint-plugin-boundaries`), so breaking one fails `pnpm lint`:
 
 - Dependencies flow one way: `app → features → components · hooks · lib → constants · types`.
 - **Features never import from each other.** When a page needs several features, its `page.tsx` combines them.
@@ -175,7 +174,7 @@ Rules, enforced by ESLint (`eslint-plugin-boundaries`), so breaking one fails CI
 Content types:
 
 - After changing a schema or a GROQ query, run `pnpm typegen` and commit the result.
-  CI fails if `src/types/sanity.generated.ts` is out of date.
+  To confirm nothing is stale: `pnpm typegen && git diff --exit-code src/types/sanity.generated.ts`.
 - Wrap every query in `defineQuery` so TypeGen finds it and types its result.
 
 DRY conventions:
