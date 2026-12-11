@@ -1,3 +1,8 @@
+import type { Thing } from "schema-dts";
+
+import { PAGE_TITLES, WORK_TAB_LABELS } from "@/constants/copy";
+import { jsonLdImage } from "@/lib/sanity/jsonLdImage";
+import { breadcrumbJsonLd, collectionPageJsonLd } from "@/lib/utils/structuredDataUtils";
 import {
   BRAND_META_LABELS,
   DEFAULT_CADENCE,
@@ -28,6 +33,7 @@ import type {
 import type { DeliverableType } from "@/types/content";
 import type { BrandRowProps, EditorialItem, MetaItem } from "@/types/ui";
 import { brandHref } from "@/lib/utils/routeUtils";
+import { optionTitle } from "@/lib/utils/collectionUtils";
 
 /**
  * "Weekly deliverables Social · Posters", in the fixed type order (not the
@@ -76,7 +82,7 @@ export function allBrandRows(brands: readonly BrandSummary[]): BrandRowProps[] {
 
 /** Display label of a deliverable type ("poster" → "Posters"). */
 function deliverableTypeLabel(type: string | null | undefined): string | undefined {
-  return DELIVERABLE_TYPES.find((option) => option.value === type)?.title;
+  return optionTitle(DELIVERABLE_TYPES, type);
 }
 
 /** "2023 to present" / "2021 to 2024", with Figma's placeholder for a missing start. */
@@ -161,4 +167,25 @@ export function placeholderMonths(): DeliverableMonth[] {
       caption: [PLACEHOLDER_TEXT.deliverableTitle, PLACEHOLDER_TEXT.type, PLACEHOLDER_TEXT.date],
     })),
   }));
+}
+
+/** A brand's structured data: a collection of work about that brand, and its breadcrumbs. */
+export function brandJsonLd(brand: Brand, base: string): Thing[] {
+  const path = brandHref(brand.slug);
+  return [
+    collectionPageJsonLd({
+      base,
+      path,
+      name: brand.name,
+      description: brand.seo?.description ?? brand.intro,
+      image: jsonLdImage(brand.seo?.image ?? brand.cover),
+      aboutOrganization: brand.name,
+      dateModified: brand._updatedAt,
+    }),
+    breadcrumbJsonLd(base, [
+      { name: PAGE_TITLES.work, path: ROUTES.work },
+      { name: WORK_TAB_LABELS.brandWork, path: ROUTES.brandWork },
+      { name: brand.name, path },
+    ]),
+  ];
 }

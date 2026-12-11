@@ -6,7 +6,7 @@ import type {
   SELECTED_WORK_QUERY_RESULT,
   SIDE_PROJECTS_QUERY_RESULT,
 } from "@/types/sanity.generated";
-import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
+import { FIGURE_PROJECTION, SEO_PROJECTION } from "@/lib/sanity/fragments";
 
 /**
  * Home → Selected work. `picked` is Travis's curated list (siteSettings);
@@ -52,7 +52,7 @@ const PROJECT_QUERY = defineQuery(`
   *[_type == "project" && slug.current == $slug][0]{
     _id, title, "slug": slug.current, discipline, year, brief, "cover": cover${FIGURE_PROJECTION}, meaning,
     "supportingImages": supportingImages[]${FIGURE_PROJECTION}, "detailCrops": detailCrops[]${FIGURE_PROJECTION}, process[]{ _key, "image": image${FIGURE_PROJECTION}, label }, processNote,
-    credits{ role, tools, client }, video,
+    credits{ role, tools, client }, video, _createdAt, _updatedAt, ${SEO_PROJECTION},
     breakdown[]{ _key, label, "poster": poster${FIGURE_PROJECTION}, "url": clip.asset->url, "mimeType": clip.asset->mimeType }
   }
 `);

@@ -38,6 +38,9 @@ describe("toCtaFooterProps", () => {
       replyTime: null,
       services: null,
       socials: null,
+      ownerName: null,
+      jobTitle: null,
+      keywords: null,
     });
     expect(props).toEqual({
       email: "hi@cz.travis",

@@ -6,7 +6,7 @@ import type {
   NOTE_QUERY_RESULT,
   NOTES_QUERY_RESULT,
 } from "@/types/sanity.generated";
-import { FIGURE_PROJECTION, RICH_TEXT_PROJECTION } from "@/lib/sanity/fragments";
+import { FIGURE_PROJECTION, RICH_TEXT_PROJECTION, SEO_PROJECTION } from "@/lib/sanity/fragments";
 
 /** Home → Notes teaser: the newest layer0 episode. */
 const LATEST_EPISODE_QUERY = defineQuery(`
@@ -45,7 +45,7 @@ const NOTE_QUERY = defineQuery(`
   *[_type == "note" && slug.current == $slug][0]{
     _id, title, "slug": slug.current, kind, date, summary, "cover": cover${FIGURE_PROJECTION}, author, "body": body${RICH_TEXT_PROJECTION},
     video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,
-    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image${FIGURE_PROJECTION}, title, year }, pullQuote
+    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image${FIGURE_PROJECTION}, title, year }, pullQuote, _updatedAt, ${SEO_PROJECTION}
   }
 `);
 

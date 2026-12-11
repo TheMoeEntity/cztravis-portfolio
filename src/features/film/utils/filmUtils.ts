@@ -1,3 +1,13 @@
+import type { Thing } from "schema-dts";
+
+import { PAGE_TITLES } from "@/constants/copy";
+import { jsonLdImage } from "@/lib/sanity/jsonLdImage";
+import {
+  breadcrumbJsonLd,
+  isSiteOwner,
+  movieJsonLd,
+  youTubeVideo,
+} from "@/lib/utils/structuredDataUtils";
 import { FILM_STATUSES } from "@/constants/content";
 import { FILM_CREDIT_LABELS } from "@/constants/copy";
 import {
@@ -75,4 +85,38 @@ export function toFilmPageProps(film: FILM_PAGE_QUERY_RESULT): FilmPageProps {
     storyboard: storyboardFrames(film?.storyboard, { captions: true }),
     followHref: film?.latestNote?.slug ? noteHref(film.latestNote.slug) : ROUTES.notes,
   };
+}
+
+/**
+ * The film page's structured data: the film in development, with its trailer.
+ * A director who is the site's own person (see noteJsonLd) links to it.
+ */
+export function filmJsonLd(
+  film: NonNullable<FILM_PAGE_QUERY_RESULT>,
+  base: string,
+  siteNames: readonly (string | null | undefined)[],
+): Thing[] {
+  const description = film.seo?.description ?? film.logline;
+  const still = jsonLdImage(film.still ?? film.poster);
+  return [
+    movieJsonLd({
+      base,
+      path: ROUTES.film,
+      name: film.title,
+      description,
+      image: jsonLdImage(film.seo?.image) ?? still,
+      director: isSiteOwner(film.director, siteNames) ? null : film.director,
+      dateCreated: film.year,
+      status: filmStatusLabel(film.status),
+      genre: film.format,
+      trailer: youTubeVideo({
+        embed: film.video,
+        name: film.title,
+        description,
+        posterUrl: still,
+        uploadDate: film._createdAt,
+      }),
+    }),
+    breadcrumbJsonLd(base, [{ name: PAGE_TITLES.film, path: ROUTES.film }]),
+  ];
 }

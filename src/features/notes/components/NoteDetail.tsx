@@ -16,10 +16,18 @@ import { EpisodePlayer } from "@/features/notes/components/EpisodePlayer";
 import { GuestWork } from "@/features/notes/components/GuestWork";
 import { getNote, getNotes } from "@/features/notes/services/noteService";
 import type { NoteBodyProps, NoteDetailProps } from "@/features/notes/types";
-import { episodeMeta, guestWorkItems, noteMeta } from "@/features/notes/utils/noteUtils";
+import {
+  episodeMeta,
+  guestWorkItems,
+  noteJsonLd,
+  noteMeta,
+} from "@/features/notes/utils/noteUtils";
 import { nextInCycle } from "@/lib/utils/collectionUtils";
 import { noteHref } from "@/lib/utils/routeUtils";
 import { toChapterItems, toVideoSource } from "@/lib/utils/playerUtils";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
 
 /** The note's body, or the placeholder paragraph while it has none. */
 function NoteBody({ note }: NoteBodyProps) {
@@ -42,7 +50,7 @@ function NoteBody({ note }: NoteBodyProps) {
  */
 export async function NoteDetail({ params }: NoteDetailProps) {
   const { slug } = await params;
-  const [note, notes] = await Promise.all([getNote(slug), getNotes()]);
+  const [note, notes, settings] = await Promise.all([getNote(slug), getNotes(), getSiteSettings()]);
   if (!note) notFound();
 
   const next = nextInCycle(notes, (n) => n._id === note._id);
@@ -51,6 +59,12 @@ export async function NoteDetail({ params }: NoteDetailProps) {
   return (
     <>
       <main>
+        <JsonLd
+          data={noteJsonLd(note, clientEnv.NEXT_PUBLIC_SITE_URL, [
+            settings?.title,
+            settings?.ownerName,
+          ])}
+        />
         <PageHeader
           eyebrow={noteMeta(note.date, note.kind)}
           title={note.title}

@@ -115,6 +115,13 @@ export type VideoEmbed = {
   url: string;
 };
 
+export type Seo = {
+  _type: "seo";
+  title?: string;
+  description?: string;
+  image?: Figure;
+};
+
 export type SanityImageAssetReference = {
   _ref: string;
   _type: "reference";
@@ -187,6 +194,7 @@ export type Note = {
     } & GuestWork
   >;
   pullQuote?: string;
+  seo?: Seo;
 };
 
 export type Slug = {
@@ -233,6 +241,7 @@ export type Brand = {
   overview?: string;
   cover?: Figure;
   creditsNote?: string;
+  seo?: Seo;
 };
 
 export type Project = {
@@ -271,6 +280,7 @@ export type Project = {
   >;
   processNote?: string;
   credits?: Credits;
+  seo?: Seo;
 };
 
 export type AboutPage = {
@@ -288,6 +298,7 @@ export type AboutPage = {
       _key: string;
     } & FaqItem
   >;
+  seo?: Seo;
 };
 
 export type ProjectReference = {
@@ -338,6 +349,9 @@ export type SiteSettings = {
   };
   replyTime?: string;
   services?: Array<string>;
+  ownerName?: string;
+  jobTitle?: string;
+  keywords?: Array<string>;
 };
 
 export type Film = {
@@ -362,6 +376,7 @@ export type Film = {
     } & StoryboardFrame
   >;
   video?: VideoEmbed;
+  seo?: Seo;
 };
 
 export type SanityImageCrop = {
@@ -528,6 +543,7 @@ export type AllSanitySchemaTypes =
   | ProcessStep
   | Credits
   | VideoEmbed
+  | Seo
   | SanityImageAssetReference
   | Figure
   | Inquiry
@@ -557,7 +573,7 @@ export type AllSanitySchemaTypes =
 
 // Source: src/features/about/services/aboutService.ts
 // Variable: ABOUT_QUERY
-// Query: *[_type == "aboutPage" && _id == "aboutPage"][0]{    statement, "portrait": portrait{ ..., "asset": asset->{ _id, metadata { lqip } } }, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } }, tools, faqs[]{ _key, question, answer }  }
+// Query: *[_type == "aboutPage" && _id == "aboutPage"][0]{    statement, "portrait": portrait{ ..., "asset": asset->{ _id, metadata { lqip } } }, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } }, tools, faqs[]{ _key, question, answer }, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } }  }
 export type ABOUT_QUERY_RESULT = {
   statement: string;
   portrait: {
@@ -620,6 +636,25 @@ export type ABOUT_QUERY_RESULT = {
     question: string;
     answer: string;
   }> | null;
+  _updatedAt: string;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      _type: "figure";
+      asset: {
+        _id: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+    } | null;
+  } | null;
 } | null;
 
 // Source: src/features/brands/services/brandService.ts
@@ -697,7 +732,7 @@ export type ALL_BRANDS_QUERY_RESULT = Array<{
 
 // Source: src/features/brands/services/brandService.ts
 // Variable: BRAND_QUERY
-// Query: *[_type == "brand" && slug.current == $slug][0]{    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,    overview, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, creditsNote,    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)  }
+// Query: *[_type == "brand" && slug.current == $slug][0]{    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,    overview, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, creditsNote, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)  }
 export type BRAND_QUERY_RESULT = {
   _id: string;
   name: string;
@@ -724,6 +759,25 @@ export type BRAND_QUERY_RESULT = {
     caption?: string;
   } | null;
   creditsNote: string | null;
+  _updatedAt: string;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      _type: "figure";
+      asset: {
+        _id: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+    } | null;
+  } | null;
   types: Array<"motion" | "poster" | "social">;
 } | null;
 
@@ -811,7 +865,7 @@ export type FEATURED_FILM_QUERY_RESULT = {
 
 // Source: src/features/film/services/filmService.ts
 // Variable: FILM_PAGE_QUERY
-// Query: coalesce(  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,  *[_type == "film"] | order(_createdAt desc)[0]){  _id, title, status, format, director, year, logline, statement, "still": still{ ..., "asset": asset->{ _id, metadata { lqip } } }, video,  storyboard[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, shot },  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]    | order(date desc)[0]{ "slug": slug.current }}
+// Query: coalesce(  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,  *[_type == "film"] | order(_createdAt desc)[0]){  _id, title, status, format, director, year, logline, statement, "still": still{ ..., "asset": asset->{ _id, metadata { lqip } } }, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, video, _createdAt, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },  storyboard[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, shot },  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]    | order(date desc)[0]{ "slug": slug.current }}
 export type FILM_PAGE_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -835,7 +889,41 @@ export type FILM_PAGE_QUERY_RESULT = {
     alt?: string;
     caption?: string;
   } | null;
+  poster: {
+    _type: "figure";
+    asset: {
+      _id: string;
+      metadata: {
+        lqip: string | null;
+      } | null;
+    } | null;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt?: string;
+    caption?: string;
+  } | null;
   video: VideoEmbed | null;
+  _createdAt: string;
+  _updatedAt: string;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      _type: "figure";
+      asset: {
+        _id: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+    } | null;
+  } | null;
   storyboard: Array<{
     _key: string;
     image: {
@@ -911,7 +999,7 @@ export type NOTES_QUERY_RESULT = Array<{
 
 // Source: src/features/notes/services/noteService.ts
 // Variable: NOTE_QUERY
-// Query: *[_type == "note" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, date, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, author, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } },    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, title, year }, pullQuote  }
+// Query: *[_type == "note" && slug.current == $slug][0]{    _id, title, "slug": slug.current, kind, date, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, author, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } },    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, title, year }, pullQuote, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } }  }
 export type NOTE_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -1005,6 +1093,25 @@ export type NOTE_QUERY_RESULT = {
     year: number | null;
   }> | null;
   pullQuote: string | null;
+  _updatedAt: string;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      _type: "figure";
+      asset: {
+        _id: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+    } | null;
+  } | null;
 } | null;
 
 // Source: src/features/work/services/workService.ts
@@ -1082,7 +1189,7 @@ export type SIDE_PROJECTS_QUERY_RESULT = Array<{
 
 // Source: src/features/work/services/workService.ts
 // Variable: PROJECT_QUERY
-// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, "slug": slug.current, discipline, year, brief, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, meaning,    "supportingImages": supportingImages[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, "detailCrops": detailCrops[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, process[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, label }, processNote,    credits{ role, tools, client }, video,    breakdown[]{ _key, label, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, "url": clip.asset->url, "mimeType": clip.asset->mimeType }  }
+// Query: *[_type == "project" && slug.current == $slug][0]{    _id, title, "slug": slug.current, discipline, year, brief, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, meaning,    "supportingImages": supportingImages[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, "detailCrops": detailCrops[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, process[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, label }, processNote,    credits{ role, tools, client }, video, _createdAt, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },    breakdown[]{ _key, label, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, "url": clip.asset->url, "mimeType": clip.asset->mimeType }  }
 export type PROJECT_QUERY_RESULT = {
   _id: string;
   title: string;
@@ -1160,6 +1267,26 @@ export type PROJECT_QUERY_RESULT = {
     client: string | null;
   } | null;
   video: VideoEmbed | null;
+  _createdAt: string;
+  _updatedAt: string;
+  seo: {
+    title: string | null;
+    description: string | null;
+    image: {
+      _type: "figure";
+      asset: {
+        _id: string;
+        metadata: {
+          lqip: string | null;
+        } | null;
+      } | null;
+      media?: unknown;
+      hotspot?: SanityImageHotspot;
+      crop?: SanityImageCrop;
+      alt?: string;
+      caption?: string;
+    } | null;
+  } | null;
   breakdown: Array<{
     _key: string;
     label: string;
@@ -1184,7 +1311,7 @@ export type PROJECT_QUERY_RESULT = {
 
 // Source: src/lib/sanity/queries.ts
 // Variable: SITE_SETTINGS_QUERY
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    description,    hero{ headline, subline, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },    workIntro,    brandWorkIntro,    sideProjectsIntro,    notesIntro,    seriesName,    email,    availability,    replyTime,    services,    socials[]{ platform, url }  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    title,    description,    hero{ headline, subline, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },    workIntro,    brandWorkIntro,    sideProjectsIntro,    notesIntro,    seriesName,    email,    availability,    replyTime,    services,    socials[]{ platform, url },    ownerName,    jobTitle,    keywords  }
 export type SITE_SETTINGS_QUERY_RESULT = {
   title: string;
   description: string;
@@ -1222,25 +1349,82 @@ export type SITE_SETTINGS_QUERY_RESULT = {
     platform: "behance" | "instagram" | "linkedin" | "vimeo" | "x" | "youtube";
     url: string;
   }> | null;
+  ownerName: string | null;
+  jobTitle: string | null;
+  keywords: Array<string> | null;
 } | null;
+
+// Source: src/lib/sanity/siteIndex.ts
+// Variable: SITE_INDEX_QUERY
+// Query: {  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{    title, description, ownerName, jobTitle, email, _updatedAt,    socials[]{ platform, url }  },  "about": *[_type == "aboutPage" && _id == "aboutPage"][0]{    "description": coalesce(seo.description, statement), _updatedAt,    "image": coalesce(seo.image.asset->url, portrait.asset->url)  },  "film": coalesce(    *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,    *[_type == "film"] | order(_createdAt desc)[0]  ){    title, "description": coalesce(seo.description, logline), _updatedAt,    "image": coalesce(seo.image.asset->url, still.asset->url, poster.asset->url)  },  "projects": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){    "slug": slug.current, title, "description": coalesce(seo.description, brief), _updatedAt,    "image": coalesce(seo.image.asset->url, cover.asset->url)  },  "brands": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){    "slug": slug.current, "title": name, "description": coalesce(seo.description, intro), _updatedAt,    "latestDeliverableAt": *[_type == "deliverable" && references(^._id)] | order(_updatedAt desc)[0]._updatedAt,    "image": coalesce(seo.image.asset->url, cover.asset->url)  },  "notes": *[_type == "note" && defined(slug.current)] | order(date desc){    "slug": slug.current, title, "description": coalesce(seo.description, summary), kind, date, _updatedAt,    "image": coalesce(seo.image.asset->url, cover.asset->url)  }}
+export type SITE_INDEX_QUERY_RESULT = {
+  settings: {
+    title: string;
+    description: string;
+    ownerName: string | null;
+    jobTitle: string | null;
+    email: string | null;
+    _updatedAt: string;
+    socials: Array<{
+      platform: "behance" | "instagram" | "linkedin" | "vimeo" | "x" | "youtube";
+      url: string;
+    }> | null;
+  } | null;
+  about: {
+    description: string;
+    _updatedAt: string;
+    image: string | null;
+  } | null;
+  film: {
+    title: string;
+    description: string | null;
+    _updatedAt: string;
+    image: string | null;
+  } | null;
+  projects: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    _updatedAt: string;
+    image: string | null;
+  }>;
+  brands: Array<{
+    slug: string;
+    title: string;
+    description: string | null;
+    _updatedAt: string;
+    latestDeliverableAt: string | null;
+    image: string | null;
+  }>;
+  notes: Array<{
+    slug: string;
+    title: string;
+    description: string;
+    kind: "behindTheScenes" | "episode" | "essay";
+    date: string;
+    _updatedAt: string;
+    image: string | null;
+  }>;
+};
 
 // Query TypeMap
 declare global {
   interface SanityQueries {
-    '\n  *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    statement, "portrait": portrait{ ..., "asset": asset->{ _id, metadata { lqip } } }, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } }, tools, faqs[]{ _key, question, answer }\n  }\n': ABOUT_QUERY_RESULT;
+    '\n  *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    statement, "portrait": portrait{ ..., "asset": asset->{ _id, metadata { lqip } } }, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } }, tools, faqs[]{ _key, question, answer }, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } }\n  }\n': ABOUT_QUERY_RESULT;
     '{\n  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].featuredBrands[]->{\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  },\n  "first": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc)[0...3]{\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n}': FEATURED_BRANDS_QUERY_RESULT;
     '\n  *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){\n    _id, name, "slug": slug.current, cadence,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type),\n    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n': ALL_BRANDS_QUERY_RESULT;
-    '\n  *[_type == "brand" && slug.current == $slug][0]{\n    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,\n    overview, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, creditsNote,\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)\n  }\n': BRAND_QUERY_RESULT;
+    '\n  *[_type == "brand" && slug.current == $slug][0]{\n    _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,\n    overview, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, creditsNote, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },\n    "types": array::unique(*[_type == "deliverable" && references(^._id)].type)\n  }\n': BRAND_QUERY_RESULT;
     '\n  *[_type == "deliverable" && brand._ref == $brandId\n    && ($type == null || type == $type)\n    && ($beforeDate == null || date < $beforeDate || (date == $beforeDate && _id < $beforeId))\n  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } }\n': DELIVERABLES_PAGE_QUERY_RESULT;
     'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, "slug": slug.current, status, format, logline, "still": still{ ..., "asset": asset->{ _id, metadata { lqip } } }, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } },\n  storyboard[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, shot }\n}': FEATURED_FILM_QUERY_RESULT;
-    'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, status, format, director, year, logline, statement, "still": still{ ..., "asset": asset->{ _id, metadata { lqip } } }, video,\n  storyboard[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, shot },\n  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]\n    | order(date desc)[0]{ "slug": slug.current }\n}': FILM_PAGE_QUERY_RESULT;
+    'coalesce(\n  *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n  *[_type == "film"] | order(_createdAt desc)[0]\n){\n  _id, title, status, format, director, year, logline, statement, "still": still{ ..., "asset": asset->{ _id, metadata { lqip } } }, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, video, _createdAt, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },\n  storyboard[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, shot },\n  "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]\n    | order(date desc)[0]{ "slug": slug.current }\n}': FILM_PAGE_QUERY_RESULT;
     '\n  *[_type == "note" && kind == "episode" && defined(slug.current)] | order(date desc)[0]{\n    _id, title, "slug": slug.current, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n': LATEST_EPISODE_QUERY_RESULT;
     '\n  *[_type == "note" && defined(slug.current)] | order(date desc){\n    _id, title, "slug": slug.current, kind, date, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n': NOTES_QUERY_RESULT;
-    '\n  *[_type == "note" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, date, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, author, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } },\n    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,\n    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, title, year }, pullQuote\n  }\n': NOTE_QUERY_RESULT;
+    '\n  *[_type == "note" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, kind, date, summary, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, author, "body": body[]{ ..., _type == "figure" => { ..., "asset": asset->{ _id, metadata { lqip } } } },\n    video, guestName, guestDiscipline, recordedOn, runtime, episodeSummary,\n    chapters[]{ _key, start, title }, guestWork[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, title, year }, pullQuote, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } }\n  }\n': NOTE_QUERY_RESULT;
     '{\n  "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].selectedWork[]->{\n    _id, title, "slug": slug.current, discipline, year, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  },\n  "latest": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc)[0...5]{\n    _id, title, "slug": slug.current, discipline, year, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n}': SELECTED_WORK_QUERY_RESULT;
     '\n  *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){\n    _id, title, "slug": slug.current, discipline, year, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }\n  }\n': SIDE_PROJECTS_QUERY_RESULT;
-    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, discipline, year, brief, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, meaning,\n    "supportingImages": supportingImages[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, "detailCrops": detailCrops[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, process[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, label }, processNote,\n    credits{ role, tools, client }, video,\n    breakdown[]{ _key, label, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, "url": clip.asset->url, "mimeType": clip.asset->mimeType }\n  }\n': PROJECT_QUERY_RESULT;
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },\n    workIntro,\n    brandWorkIntro,\n    sideProjectsIntro,\n    notesIntro,\n    seriesName,\n    email,\n    availability,\n    replyTime,\n    services,\n    socials[]{ platform, url }\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '\n  *[_type == "project" && slug.current == $slug][0]{\n    _id, title, "slug": slug.current, discipline, year, brief, "cover": cover{ ..., "asset": asset->{ _id, metadata { lqip } } }, meaning,\n    "supportingImages": supportingImages[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, "detailCrops": detailCrops[]{ ..., "asset": asset->{ _id, metadata { lqip } } }, process[]{ _key, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } }, label }, processNote,\n    credits{ role, tools, client }, video, _createdAt, _updatedAt, seo{ title, description, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },\n    breakdown[]{ _key, label, "poster": poster{ ..., "asset": asset->{ _id, metadata { lqip } } }, "url": clip.asset->url, "mimeType": clip.asset->mimeType }\n  }\n': PROJECT_QUERY_RESULT;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title,\n    description,\n    hero{ headline, subline, "image": image{ ..., "asset": asset->{ _id, metadata { lqip } } } },\n    workIntro,\n    brandWorkIntro,\n    sideProjectsIntro,\n    notesIntro,\n    seriesName,\n    email,\n    availability,\n    replyTime,\n    services,\n    socials[]{ platform, url },\n    ownerName,\n    jobTitle,\n    keywords\n  }\n': SITE_SETTINGS_QUERY_RESULT;
+    '{\n  "settings": *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    title, description, ownerName, jobTitle, email, _updatedAt,\n    socials[]{ platform, url }\n  },\n  "about": *[_type == "aboutPage" && _id == "aboutPage"][0]{\n    "description": coalesce(seo.description, statement), _updatedAt,\n    "image": coalesce(seo.image.asset->url, portrait.asset->url)\n  },\n  "film": coalesce(\n    *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,\n    *[_type == "film"] | order(_createdAt desc)[0]\n  ){\n    title, "description": coalesce(seo.description, logline), _updatedAt,\n    "image": coalesce(seo.image.asset->url, still.asset->url, poster.asset->url)\n  },\n  "projects": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){\n    "slug": slug.current, title, "description": coalesce(seo.description, brief), _updatedAt,\n    "image": coalesce(seo.image.asset->url, cover.asset->url)\n  },\n  "brands": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){\n    "slug": slug.current, "title": name, "description": coalesce(seo.description, intro), _updatedAt,\n    "latestDeliverableAt": *[_type == "deliverable" && references(^._id)] | order(_updatedAt desc)[0]._updatedAt,\n    "image": coalesce(seo.image.asset->url, cover.asset->url)\n  },\n  "notes": *[_type == "note" && defined(slug.current)] | order(date desc){\n    "slug": slug.current, title, "description": coalesce(seo.description, summary), kind, date, _updatedAt,\n    "image": coalesce(seo.image.asset->url, cover.asset->url)\n  }\n}': SITE_INDEX_QUERY_RESULT;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

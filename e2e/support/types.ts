@@ -10,6 +10,14 @@ export type FakeYouTubeWindow = Window & {
 };
 
 /** A page to scan for accessibility problems. */
+/** What a page's structured data contains, for the SEO spec. */
+export type JsonLdSummary = {
+  /** @type of every entity, graphs flattened. */
+  types: string[];
+  /** @id references that no entity on the page defines. */
+  dangling: string[];
+};
+
 export type AuditRoute = {
   name: string;
   path: string;

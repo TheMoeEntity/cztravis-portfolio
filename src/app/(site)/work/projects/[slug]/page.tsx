@@ -5,7 +5,11 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { ProjectDetail } from "@/features/work/components/ProjectDetail";
 import { getProject, getSideProjects } from "@/features/work/services/workService";
-import { slugParams } from "@/lib/utils/collectionUtils";
+import { DISCIPLINES } from "@/constants/content";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { optionTitle, slugParams } from "@/lib/utils/collectionUtils";
+import { projectHref } from "@/lib/utils/routeUtils";
+import { pageMetadata } from "@/lib/utils/seoUtils";
 
 export async function generateStaticParams() {
   const projects = await getSideProjects();
@@ -15,13 +19,22 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/work/projects/[slug]">): Promise<Metadata> {
-  const project = await getProject((await params).slug);
-  // notFound() here too, so an unknown slug gets the 404 page's <title>
-  // instead of the site default. The HTTP status stays 200: with Cache
-  // Components the shell streams first, so Next marks the page noindex
-  // instead. A real 404 status needs a Proxy check (Phase 9).
+  const [project, settings] = await Promise.all([
+    getProject((await params).slug),
+    getSiteSettings(),
+  ]);
+  // Unknown slugs get a real 404 from src/proxy.ts before rendering. This
+  // stays as the fallback (e.g. a slug unpublished a moment ago): the 404
+  // page's <title> and a noindex tag.
   if (!project) notFound();
-  return { title: project.title, description: project.brief };
+  return pageMetadata({
+    title: project.title,
+    description: project.brief,
+    path: projectHref(project.slug),
+    seo: project.seo,
+    keywords: [optionTitle(DISCIPLINES, project.discipline), project.credits?.client],
+    siteKeywords: settings?.keywords,
+  });
 }
 
 /**

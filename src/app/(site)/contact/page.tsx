@@ -1,15 +1,28 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/layout/Container";
 import { MinimalFooter } from "@/components/layout/footers/MinimalFooter";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { PAGE_TITLES } from "@/constants/copy";
+import { PAGE_DESCRIPTIONS, PAGE_TITLES } from "@/constants/copy";
 import { ContactDetails } from "@/features/contact/components/ContactDetails";
 import { ContactForm } from "@/features/contact/components/ContactForm";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
 import { listOrPlaceholder } from "@/lib/utils/collectionUtils";
 import { toCtaFooterProps } from "@/lib/utils/settingsUtils";
 import { SERVICES_PLACEHOLDER } from "@/constants/placeholders";
+import { pageMetadata } from "@/lib/utils/seoUtils";
+import { ROUTES } from "@/constants/routes";
 
-export const metadata = { title: PAGE_TITLES.contact };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return pageMetadata({
+    title: PAGE_TITLES.contact,
+    description: PAGE_DESCRIPTIONS.contact,
+    path: ROUTES.contact,
+    keywords: settings?.services ?? [],
+    siteKeywords: settings?.keywords,
+  });
+}
 
 /**
  * Contact (Figma "Contact"): details beside the form, then the minimal

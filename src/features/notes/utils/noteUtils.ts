@@ -1,3 +1,14 @@
+import type { Thing } from "schema-dts";
+
+import { PAGE_TITLES } from "@/constants/copy";
+import { jsonLdImage } from "@/lib/sanity/jsonLdImage";
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  isSiteOwner,
+  youTubeVideo,
+} from "@/lib/utils/structuredDataUtils";
+import { parseTimestamp } from "@/lib/utils/timeUtils";
 import { NOTE_KINDS } from "@/constants/content";
 import {
   DEFAULT_SERIES_NAME,
@@ -19,6 +30,7 @@ import type {
 import { formatShortDate } from "@/lib/utils/dateUtils";
 import { noteHref } from "@/lib/utils/routeUtils";
 import { joinMeta } from "@/lib/utils/textUtils";
+import { optionTitle } from "@/lib/utils/collectionUtils";
 import type { LATEST_EPISODE_QUERY_RESULT } from "@/types/sanity.generated";
 import type { MetaItem } from "@/types/ui";
 
@@ -38,7 +50,7 @@ export function toNotesTeaserProps(
 
 /** Display label of a note kind ("behindTheScenes" → "Behind the scenes"). */
 export function noteKindLabel(kind: string | null | undefined): string {
-  return NOTE_KINDS.find((option) => option.value === kind)?.title ?? "";
+  return optionTitle(NOTE_KINDS, kind) ?? "";
 }
 
 /** "12 Nov 2026 · Essay", with Figma's "[Date]" while a date is missing. */
@@ -109,4 +121,47 @@ export function guestWorkItems(note: Note): GuestWorkItem[] {
   return (note.guestWork ?? []).flatMap(({ _key, image, title, year }) =>
     title ? [{ key: _key, image, title, year }] : [],
   );
+}
+
+/**
+ * A note's structured data: an article (with the episode's video), and
+ * Notes › title. `siteNames` are the site's own names, so a note "written
+ * by" Travis links to the site's person rather than naming a stranger.
+ */
+export function noteJsonLd(
+  note: Note,
+  base: string,
+  siteNames: readonly (string | null | undefined)[],
+): Thing[] {
+  const path = noteHref(note.slug);
+  const description = note.seo?.description ?? note.summary;
+  const cover = jsonLdImage(note.cover);
+  return [
+    articleJsonLd({
+      base,
+      path,
+      name: note.title,
+      description,
+      image: jsonLdImage(note.seo?.image) ?? cover,
+      datePublished: note.date,
+      dateModified: note._updatedAt,
+      section: optionTitle(NOTE_KINDS, note.kind),
+      authorName: isSiteOwner(note.author, siteNames) ? null : note.author,
+      video:
+        note.kind === "episode"
+          ? youTubeVideo({
+              embed: note.video,
+              name: note.title,
+              description: note.episodeSummary ?? description,
+              posterUrl: cover,
+              uploadDate: note.date,
+              durationSeconds: note.runtime ? parseTimestamp(note.runtime) : null,
+            })
+          : null,
+    }),
+    breadcrumbJsonLd(base, [
+      { name: PAGE_TITLES.notes, path: ROUTES.notes },
+      { name: note.title, path },
+    ]),
+  ];
 }

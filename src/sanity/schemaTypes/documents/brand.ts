@@ -1,7 +1,7 @@
 import { CaseIcon } from "@sanity/icons/Case";
 import { defineField, defineType } from "sanity";
 
-import { slugField, yearField } from "@/sanity/schemaTypes/fields";
+import { seoField, slugField, yearField } from "@/sanity/schemaTypes/fields";
 
 /**
  * A brand Travis delivers for every week through the studio.
@@ -68,6 +68,7 @@ export const brandType = defineType({
       rows: 2,
       description: "Who produced the work and with whose permission it is shown.",
     }),
+    seoField(),
   ],
   orderings: [
     { title: "Position", name: "sortOrderAsc", by: [{ field: "sortOrder", direction: "asc" }] },

@@ -18,6 +18,7 @@ import { ProjectProcess } from "@/features/work/components/ProjectProcess";
 import { getProject, getSideProjects } from "@/features/work/services/workService";
 import type { ProjectDetailProps } from "@/features/work/types";
 import {
+  projectJsonLd,
   breakdownClips,
   processSlots,
   projectCredits,
@@ -28,6 +29,8 @@ import { nextInCycle } from "@/lib/utils/collectionUtils";
 import { toVideoSource } from "@/lib/utils/playerUtils";
 import { projectHref } from "@/lib/utils/routeUtils";
 import { joinMeta } from "@/lib/utils/textUtils";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
 
 /**
  * A side project (Figma "Project detail"). Missing optional content shows
@@ -52,6 +55,7 @@ export async function ProjectDetail({ params }: ProjectDetailProps) {
   return (
     <>
       <main>
+        <JsonLd data={projectJsonLd(project, clientEnv.NEXT_PUBLIC_SITE_URL)} />
         <PageHeader
           eyebrow={joinMeta(projectEyebrow(project))}
           title={project.title}

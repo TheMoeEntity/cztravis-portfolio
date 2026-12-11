@@ -1,3 +1,13 @@
+import type { Thing } from "schema-dts";
+
+import { PAGE_DESCRIPTIONS, PAGE_TITLES } from "@/constants/copy";
+import { ROUTES } from "@/constants/routes";
+import { jsonLdImage } from "@/lib/sanity/jsonLdImage";
+import {
+  breadcrumbJsonLd,
+  faqPageJsonLd,
+  profilePageJsonLd,
+} from "@/lib/utils/structuredDataUtils";
 import {
   FAQ_PLACEHOLDER_QUESTIONS,
   PLACEHOLDER_TEXT,
@@ -29,4 +39,27 @@ export function aboutFaqs(about: ABOUT_QUERY_RESULT): FaqItem[] {
     question,
     answer: PLACEHOLDER_TEXT.answer,
   }));
+}
+
+/**
+ * About's structured data: a profile page about the site's person, and the
+ * questions Travis has written. Placeholder questions are left out: they
+ * show on the page until real ones exist, but aren't facts to publish.
+ */
+export function aboutJsonLd(about: ABOUT_QUERY_RESULT, base: string): Thing[] {
+  const faqs = (about?.faqs ?? []).flatMap(({ question, answer }) =>
+    question && answer ? [{ question, answer }] : [],
+  );
+  return [
+    profilePageJsonLd({
+      base,
+      path: ROUTES.about,
+      name: PAGE_TITLES.about,
+      description: about?.seo?.description ?? about?.statement ?? PAGE_DESCRIPTIONS.about,
+      image: jsonLdImage(about?.seo?.image ?? about?.portrait),
+      dateModified: about?._updatedAt,
+    }),
+    faqPageJsonLd(base, ROUTES.about, faqs),
+    breadcrumbJsonLd(base, [{ name: PAGE_TITLES.about, path: ROUTES.about }]),
+  ].filter((entity): entity is NonNullable<typeof entity> => entity !== null);
 }

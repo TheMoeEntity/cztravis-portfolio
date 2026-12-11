@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/layout/Container";
 import { MinimalFooter } from "@/components/layout/footers/MinimalFooter";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -8,8 +10,22 @@ import { NoteList } from "@/features/notes/components/NoteList";
 import { getNotes } from "@/features/notes/services/noteService";
 import { toNotesIndex } from "@/features/notes/utils/noteUtils";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { pageMetadata } from "@/lib/utils/seoUtils";
+import { ROUTES } from "@/constants/routes";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { indexPageJsonLd } from "@/lib/utils/structuredDataUtils";
 
-export const metadata = { title: PAGE_TITLES.notes, description: DEFAULT_INTROS.notes };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return pageMetadata({
+    title: PAGE_TITLES.notes,
+    description: settings?.notesIntro ?? DEFAULT_INTROS.notes,
+    path: ROUTES.notes,
+    keywords: [settings?.seriesName],
+    siteKeywords: settings?.keywords,
+  });
+}
 
 /** Notes (Figma "Notes"): the latest layer0 episode, then the archive. */
 export default async function NotesPage() {
@@ -19,6 +35,13 @@ export default async function NotesPage() {
   return (
     <>
       <main>
+        <JsonLd
+          data={indexPageJsonLd({
+            base: clientEnv.NEXT_PUBLIC_SITE_URL,
+            trail: [{ name: PAGE_TITLES.notes, path: ROUTES.notes }],
+            description: settings?.notesIntro ?? DEFAULT_INTROS.notes,
+          })}
+        />
         <PageHeader
           title={PAGE_TITLES.notes}
           intro={settings?.notesIntro ?? DEFAULT_INTROS.notes}

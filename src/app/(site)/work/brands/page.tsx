@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/layout/Container";
 import { LinkFooter } from "@/components/layout/footers/LinkFooter";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -10,8 +12,21 @@ import { WorkSwitch } from "@/features/work/components/WorkSwitch";
 import { getSideProjects } from "@/features/work/services/workService";
 import { workTabs } from "@/features/work/utils/workUtils";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { pageMetadata } from "@/lib/utils/seoUtils";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { indexPageJsonLd } from "@/lib/utils/structuredDataUtils";
 
-export const metadata = { title: `${WORK_TAB_LABELS.brandWork} · ${PAGE_TITLES.work}` };
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, brands] = await Promise.all([getSiteSettings(), getAllBrands()]);
+  return pageMetadata({
+    title: `${WORK_TAB_LABELS.brandWork} · ${PAGE_TITLES.work}`,
+    description: settings?.brandWorkIntro ?? DEFAULT_INTROS.brandWork,
+    path: ROUTES.brandWork,
+    keywords: brands.map((brand) => brand.name),
+    siteKeywords: settings?.keywords,
+  });
+}
 
 /** Work → Brand work: every brand as a numbered row. */
 export default async function BrandWorkPage() {
@@ -24,6 +39,16 @@ export default async function BrandWorkPage() {
   return (
     <>
       <main>
+        <JsonLd
+          data={indexPageJsonLd({
+            base: clientEnv.NEXT_PUBLIC_SITE_URL,
+            trail: [
+              { name: PAGE_TITLES.work, path: ROUTES.work },
+              { name: WORK_TAB_LABELS.brandWork, path: ROUTES.brandWork },
+            ],
+            description: settings?.brandWorkIntro ?? DEFAULT_INTROS.brandWork,
+          })}
+        />
         <PageHeader
           title={PAGE_TITLES.work}
           intro={settings?.brandWorkIntro ?? DEFAULT_INTROS.brandWork}

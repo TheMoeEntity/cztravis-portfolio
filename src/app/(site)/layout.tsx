@@ -5,6 +5,7 @@ import { LiveContent } from "@/components/layout/LiveContent";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { isAnalyticsEnabled } from "@/lib/utils/envUtils";
+import { SiteJsonLd } from "@/features/about/components/SiteJsonLd";
 
 /*
  * Layout for every public page: the header, then the page.
@@ -28,6 +29,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <SiteHeader />
       {children}
       <ScrollTopButton />
+      <SiteJsonLd />
       <Suspense fallback={null}>
         <LiveContent />
       </Suspense>

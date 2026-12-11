@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/layout/Container";
 import { LinkFooter } from "@/components/layout/footers/LinkFooter";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -12,11 +14,25 @@ import { WorkSwitch } from "@/features/work/components/WorkSwitch";
 import { getSideProjects } from "@/features/work/services/workService";
 import { filterByDiscipline, sideProjectItems, workTabs } from "@/features/work/utils/workUtils";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { pageMetadata } from "@/lib/utils/seoUtils";
+import { DISCIPLINES } from "@/constants/content";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { indexPageJsonLd } from "@/lib/utils/structuredDataUtils";
 
 /** How many side projects the "All" tab previews: one pass of the grid recipe. */
 const ALL_TAB_PROJECT_COUNT = 5;
 
-export const metadata = { title: PAGE_TITLES.work };
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return pageMetadata({
+    title: PAGE_TITLES.work,
+    description: settings?.workIntro ?? DEFAULT_INTROS.work,
+    path: ROUTES.work,
+    keywords: DISCIPLINES.map((discipline) => discipline.title),
+    siteKeywords: settings?.keywords,
+  });
+}
 
 /** Work → All: brand rows, then a preview of the side projects. */
 export default async function WorkPage() {
@@ -33,6 +49,13 @@ export default async function WorkPage() {
   return (
     <>
       <main>
+        <JsonLd
+          data={indexPageJsonLd({
+            base: clientEnv.NEXT_PUBLIC_SITE_URL,
+            trail: [{ name: PAGE_TITLES.work, path: ROUTES.work }],
+            description: settings?.workIntro ?? DEFAULT_INTROS.work,
+          })}
+        />
         <PageHeader
           title={PAGE_TITLES.work}
           intro={settings?.workIntro ?? DEFAULT_INTROS.work}

@@ -20,9 +20,11 @@ import {
   getDeliverablesPage,
 } from "@/features/brands/services/brandService";
 import type { BrandDetailProps } from "@/features/brands/types";
-import { brandMeta, brandNote } from "@/features/brands/utils/brandUtils";
+import { brandJsonLd, brandMeta, brandNote } from "@/features/brands/utils/brandUtils";
 import { brandHref } from "@/lib/utils/routeUtils";
 import { nextInCycle } from "@/lib/utils/collectionUtils";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
 
 /**
  * A brand's page (Figma "Brand work detail"): cover, meta row, overview,
@@ -44,6 +46,7 @@ export async function BrandDetail({ params, searchParams }: BrandDetailProps) {
   return (
     <>
       <main>
+        <JsonLd data={brandJsonLd(brand, clientEnv.NEXT_PUBLIC_SITE_URL)} />
         <PageHeader
           eyebrow={BRAND_BREADCRUMB}
           title={brand.name}

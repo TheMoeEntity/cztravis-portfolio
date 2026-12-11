@@ -3,7 +3,7 @@ import { defineArrayMember, defineField, defineType, type SanityDocument } from 
 
 import { NOTE_KINDS } from "@/constants/content";
 import { isTimestamp } from "@/lib/utils/timeUtils";
-import { optionField, slugField } from "@/sanity/schemaTypes/fields";
+import { optionField, seoField, slugField } from "@/sanity/schemaTypes/fields";
 
 /** True for layer0 episodes; essays and behind-the-scenes notes use the writing template. */
 const isEpisode = (document: SanityDocument | undefined) => document?.kind === "episode";
@@ -21,6 +21,7 @@ export const noteType = defineType({
   groups: [
     { name: "content", title: "Content", default: true },
     { name: "episode", title: "Episode", hidden: ({ document }) => !isEpisode(document) },
+    { name: "seo", title: "Search and sharing" },
   ],
   fields: [
     { ...optionField("kind", "Kind", NOTE_KINDS), group: "content" },
@@ -128,6 +129,7 @@ export const noteType = defineType({
       rows: 2,
       group: "episode",
     }),
+    seoField("seo"),
   ],
   orderings: [
     { title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] },

@@ -2,6 +2,7 @@ import { UserIcon } from "@sanity/icons/User";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 import { SINGLETON_IDS } from "@/constants/sanity";
+import { seoField } from "@/sanity/schemaTypes/fields";
 
 /** The About page. A singleton: there is exactly one. */
 export const aboutPageType = defineType({
@@ -33,6 +34,7 @@ export const aboutPageType = defineType({
       type: "array",
       of: [defineArrayMember({ type: "faqItem" })],
     }),
+    seoField(),
   ],
   preview: { prepare: () => ({ title: "About page" }) },
 });

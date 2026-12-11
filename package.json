@@ -49,6 +49,7 @@
     "eslint-plugin-boundaries": "^7.4.5",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "schema-dts": "^2.1.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

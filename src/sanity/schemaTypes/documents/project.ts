@@ -3,7 +3,7 @@ import { defineArrayMember, defineField, defineType, type SanityDocument } from 
 
 import { BRIEF_MAX_WORDS, DISCIPLINES } from "@/constants/content";
 import { countWords } from "@/lib/utils/textUtils";
-import { optionField, slugField, yearField } from "@/sanity/schemaTypes/fields";
+import { optionField, seoField, slugField, yearField } from "@/sanity/schemaTypes/fields";
 
 /** True when the project uses the motion template (video, breakdown, process note). */
 const isMotion = (document: SanityDocument | undefined) => document?.discipline === "motion";
@@ -25,6 +25,7 @@ export const projectType = defineType({
     { name: "content", title: "Content", default: true },
     { name: "media", title: "Media" },
     { name: "credits", title: "Credits" },
+    { name: "seo", title: "Search and sharing" },
   ],
   fields: [
     defineField({
@@ -131,6 +132,7 @@ export const projectType = defineType({
     }),
 
     defineField({ name: "credits", title: "Credits", type: "credits", group: "credits" }),
+    seoField("seo"),
   ],
   orderings: [
     { title: "Newest first", name: "yearDesc", by: [{ field: "year", direction: "desc" }] },

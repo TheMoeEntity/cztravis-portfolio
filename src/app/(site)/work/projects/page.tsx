@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { Suspense } from "react";
 
 import { LinkFooter } from "@/components/layout/footers/LinkFooter";
@@ -11,8 +13,26 @@ import { WorkSwitch } from "@/features/work/components/WorkSwitch";
 import { getSideProjects } from "@/features/work/services/workService";
 import { sideProjectItems, workTabs } from "@/features/work/utils/workUtils";
 import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { pageMetadata } from "@/lib/utils/seoUtils";
+import { DISCIPLINES } from "@/constants/content";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { indexPageJsonLd } from "@/lib/utils/structuredDataUtils";
 
-export const metadata = { title: `${WORK_TAB_LABELS.sideProjects} · ${PAGE_TITLES.work}` };
+/**
+ * One canonical for every filter (?type=poster and so on): the filtered
+ * views are subsets of this page, and Google should rank the whole list.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return pageMetadata({
+    title: `${WORK_TAB_LABELS.sideProjects} · ${PAGE_TITLES.work}`,
+    description: settings?.sideProjectsIntro ?? DEFAULT_INTROS.sideProjects,
+    path: ROUTES.sideProjects,
+    keywords: DISCIPLINES.map((discipline) => discipline.title),
+    siteKeywords: settings?.keywords,
+  });
+}
 
 /**
  * Work → Side projects, filterable by discipline through ?type=.
@@ -34,6 +54,16 @@ export default async function SideProjectsPage({ searchParams }: PageProps<"/wor
   return (
     <>
       <main>
+        <JsonLd
+          data={indexPageJsonLd({
+            base: clientEnv.NEXT_PUBLIC_SITE_URL,
+            trail: [
+              { name: PAGE_TITLES.work, path: ROUTES.work },
+              { name: WORK_TAB_LABELS.sideProjects, path: ROUTES.sideProjects },
+            ],
+            description: settings?.sideProjectsIntro ?? DEFAULT_INTROS.sideProjects,
+          })}
+        />
         <PageHeader
           title={PAGE_TITLES.work}
           intro={settings?.sideProjectsIntro ?? DEFAULT_INTROS.sideProjects}

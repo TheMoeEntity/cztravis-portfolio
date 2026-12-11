@@ -43,3 +43,11 @@ export function optionField(name: string, title: string, list: readonly ContentO
     validation: (rule) => rule.required(),
   });
 }
+
+/**
+ * Optional search and sharing overrides (see objects/seo.ts). In its own tab
+ * where the document has tabs, so it stays out of the way while writing.
+ */
+export function seoField(group?: string) {
+  return defineField({ name: "seo", title: "Search and sharing", type: "seo", group });
+}

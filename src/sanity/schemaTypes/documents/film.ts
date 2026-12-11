@@ -2,7 +2,7 @@ import { VideoIcon } from "@sanity/icons/Video";
 import { defineArrayMember, defineField, defineType } from "sanity";
 
 import { FILM_STATUSES } from "@/constants/content";
-import { optionField, slugField, yearField } from "@/sanity/schemaTypes/fields";
+import { optionField, seoField, slugField, yearField } from "@/sanity/schemaTypes/fields";
 
 /** A film, from development to release. */
 export const filmType = defineType({
@@ -50,6 +50,7 @@ export const filmType = defineType({
       type: "videoEmbed",
       description: "Optional until there is something to watch.",
     }),
+    seoField(),
   ],
   preview: {
     select: { title: "title", status: "status", media: "poster" },

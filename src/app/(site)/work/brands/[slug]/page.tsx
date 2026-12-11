@@ -5,7 +5,11 @@ import { Suspense } from "react";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { BrandDetail } from "@/features/brands/components/BrandDetail";
 import { getAllBrands, getBrand } from "@/features/brands/services/brandService";
-import { slugParams } from "@/lib/utils/collectionUtils";
+import { DELIVERABLE_TYPES } from "@/constants/content";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
+import { optionTitle, slugParams } from "@/lib/utils/collectionUtils";
+import { brandHref } from "@/lib/utils/routeUtils";
+import { pageMetadata } from "@/lib/utils/seoUtils";
 
 export async function generateStaticParams() {
   const brands = await getAllBrands();
@@ -15,13 +19,22 @@ export async function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/work/brands/[slug]">): Promise<Metadata> {
-  const brand = await getBrand((await params).slug);
-  // notFound() here too, so an unknown slug gets the 404 page's <title>
-  // instead of the site default. The HTTP status stays 200: with Cache
-  // Components the shell streams first, so Next marks the page noindex
-  // instead. A real 404 status needs a Proxy check (Phase 9).
+  const [brand, settings] = await Promise.all([getBrand((await params).slug), getSiteSettings()]);
+  // Unknown slugs get a real 404 from src/proxy.ts; this is the fallback.
   if (!brand) notFound();
-  return { title: brand.name, description: brand.intro };
+  return pageMetadata({
+    title: brand.name,
+    description: brand.intro,
+    // One canonical for every ?type= filter of this brand's deliverables.
+    path: brandHref(brand.slug),
+    seo: brand.seo,
+    keywords: [
+      brand.name,
+      brand.studio,
+      ...brand.types.map((type) => optionTitle(DELIVERABLE_TYPES, type)),
+    ],
+    siteKeywords: settings?.keywords,
+  });
 }
 
 /**

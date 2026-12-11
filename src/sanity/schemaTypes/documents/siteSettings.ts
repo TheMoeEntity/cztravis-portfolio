@@ -21,6 +21,7 @@ export const siteSettingsType = defineType({
     { name: "home", title: "Home page" },
     { name: "intros", title: "Page intros" },
     { name: "contact", title: "Contact" },
+    { name: "seo", title: "Search and sharing" },
   ],
   fields: [
     // ----- General -----
@@ -162,6 +163,36 @@ export const siteSettingsType = defineType({
       description: "Listed on About, and offered as project types in the contact form.",
       of: [defineArrayMember({ type: "string" })],
       validation: (r) => r.unique(),
+    }),
+    // ----- Search and sharing -----
+    defineField({
+      name: "ownerName",
+      title: "Your full name",
+      type: "string",
+      group: "seo",
+      description:
+        'Tells Google who "CZ.Travis" is, so a search for your real name finds this site. ' +
+        "Not shown on the page. Empty: the site title stands in.",
+    }),
+    defineField({
+      name: "jobTitle",
+      title: "What you do",
+      type: "string",
+      group: "seo",
+      description:
+        'One line for search engines and AI assistants, e.g. "Graphic and motion designer".',
+    }),
+    defineField({
+      name: "keywords",
+      title: "Keywords",
+      type: "array",
+      group: "seo",
+      of: [defineArrayMember({ type: "string" })],
+      options: { layout: "tags" },
+      description:
+        "Words people might search to find you (e.g. poster design, motion design, brand identity). " +
+        "Used in the page's keywords tag and structured data. Google ranks on the visible words, " +
+        "so titles and intros matter more than this list.",
     }),
   ],
   preview: { prepare: () => ({ title: "Site settings" }) },

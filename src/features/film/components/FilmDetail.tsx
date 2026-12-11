@@ -9,7 +9,10 @@ import { FOLLOW_FILM_LABEL, SECTION_LABELS } from "@/constants/copy";
 import { PLACEHOLDER_TEXT } from "@/constants/placeholders";
 import { Storyboard } from "@/features/film/components/Storyboard";
 import { getFilmPage } from "@/features/film/services/filmService";
-import { toFilmPageProps } from "@/features/film/utils/filmUtils";
+import { filmJsonLd, toFilmPageProps } from "@/features/film/utils/filmUtils";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { clientEnv } from "@/lib/env";
+import { getSiteSettings } from "@/lib/sanity/siteSettings";
 
 /**
  * The film page (Figma "Film detail"), on the darker surface: title block,
@@ -21,11 +24,20 @@ import { toFilmPageProps } from "@/features/film/utils/filmUtils";
  * colour (see globals.css), as Figma draws it.
  */
 export async function FilmDetail() {
-  const film = toFilmPageProps(await getFilmPage());
+  const [data, settings] = await Promise.all([getFilmPage(), getSiteSettings()]);
+  const film = toFilmPageProps(data);
 
   return (
     <div data-surface="film">
       <main>
+        {data && (
+          <JsonLd
+            data={filmJsonLd(data, clientEnv.NEXT_PUBLIC_SITE_URL, [
+              settings?.title,
+              settings?.ownerName,
+            ])}
+          />
+        )}
         <Container className="flex flex-col gap-6 pt-30 pb-16">
           <Caption parts={film.meta} />
           <DisplayHeading as="h1" size={180}>

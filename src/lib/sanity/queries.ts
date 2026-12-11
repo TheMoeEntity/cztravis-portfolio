@@ -26,6 +26,9 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
     availability,
     replyTime,
     services,
-    socials[]{ platform, url }
+    socials[]{ platform, url },
+    ownerName,
+    jobTitle,
+    keywords
   }
 `);

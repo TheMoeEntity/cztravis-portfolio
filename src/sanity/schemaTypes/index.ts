@@ -18,6 +18,7 @@ import {
   storyboardFrameType,
 } from "@/sanity/schemaTypes/objects/mediaItems";
 import { pullQuoteType, richTextType } from "@/sanity/schemaTypes/objects/richText";
+import { seoType } from "@/sanity/schemaTypes/objects/seo";
 import { faqItemType, socialLinkType } from "@/sanity/schemaTypes/objects/siteItems";
 import { videoEmbedType } from "@/sanity/schemaTypes/objects/videoEmbed";
 
@@ -34,6 +35,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   inquiryType,
   // Objects
   figureType,
+  seoType,
   videoEmbedType,
   creditsType,
   processStepType,

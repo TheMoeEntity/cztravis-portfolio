@@ -1,4 +1,5 @@
 import { STATIC_PARAMS_PLACEHOLDER } from "@/constants/routes";
+import type { ContentOption } from "@/types/content";
 
 /**
  * The item after the one matching `isCurrent`, wrapping to the first, for
@@ -26,4 +27,12 @@ export function listOrPlaceholder<T>(
   placeholder: readonly T[],
 ): readonly T[] {
   return list && list.length > 0 ? list : placeholder;
+}
+
+/** The display title of a Studio option ("poster" → "Posters"), or undefined for an unknown value. */
+export function optionTitle(
+  options: readonly ContentOption[],
+  value: string | null | undefined,
+): string | undefined {
+  return options.find((option) => option.value === value)?.title;
 }

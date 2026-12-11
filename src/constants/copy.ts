@@ -184,6 +184,12 @@ export const DEFAULT_INTROS = {
   sideProjects: "Posters, motion and identity work made on my own terms.",
 } as const;
 
+/** Meta descriptions for pages whose visible intro doesn't fit as one. */
+export const PAGE_DESCRIPTIONS = {
+  about: "Who CZ.Travis is, how the work gets made, and the tools behind it.",
+  contact: "Start a project with CZ.Travis: posters, motion, brand identity and film.",
+} as const;
+
 /** Brand page → Note, until the brand has its own credits note. */
 export function defaultBrandNote(studio: string, brand: string): string {
   return `Produced at ${studio} for ${brand}. Shared with the studio's and the brand's permission. All rights belong to the brand.`;

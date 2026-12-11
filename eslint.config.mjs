@@ -13,6 +13,8 @@ import boundaries from "eslint-plugin-boundaries";
  *   page needs several features, its page.tsx combines them.
  * - Shared layers (components, hooks, lib) never import features or app.
  * - types may import other layers' types (`import type`) but no runtime code.
+ * - proxy (src/proxy.ts) runs before rendering, so it may use lib, constants
+ *   and types only: nothing that would pull the page tree into its bundle.
  * - sanity (Studio schemas and config) is reachable only from app (the /studio
  *   route). Site code reads content through lib/sanity, never the schemas, so
  *   the Studio's large bundle can't leak into public pages.
@@ -39,7 +41,12 @@ const boundariesConfig = {
   plugins: { boundaries },
   settings: {
     "boundaries/elements": ELEMENTS,
-    "boundaries/files": [{ pattern: "**/*.test.{ts,tsx}", category: "test" }],
+    "boundaries/files": [
+      { pattern: "**/*.test.{ts,tsx}", category: "test" },
+      // src/proxy.ts is a single file, not a folder, so it's classified as a
+      // file category rather than an element.
+      { pattern: "src/proxy.ts", category: "proxy" },
+    ],
     "import/resolver": { typescript: { alwaysTryTypes: true } },
   },
   rules: {
@@ -100,6 +107,8 @@ const boundariesConfig = {
           },
           { from: { element: { type: "hooks" } }, allow: to("hooks", "lib", "constants", "types") },
           { from: { element: { type: "lib" } }, allow: to("lib", "constants", "types") },
+          // The proxy stays small: no components, features or Studio code.
+          { from: { file: { categories: "proxy" } }, allow: to("lib", "constants", "types") },
           { from: { element: { type: "constants" } }, allow: to("constants", "types") },
           { from: { element: { type: "styles" } }, allow: to("styles", "constants") },
           {

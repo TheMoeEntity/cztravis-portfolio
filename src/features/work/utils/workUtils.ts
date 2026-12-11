@@ -1,3 +1,13 @@
+import type { Thing } from "schema-dts";
+
+import { PAGE_TITLES } from "@/constants/copy";
+import { jsonLdImage } from "@/lib/sanity/jsonLdImage";
+import { optionTitle } from "@/lib/utils/collectionUtils";
+import {
+  breadcrumbJsonLd,
+  creativeWorkJsonLd,
+  youTubeVideo,
+} from "@/lib/utils/structuredDataUtils";
 import { DISCIPLINES } from "@/constants/content";
 import { FILTER_ALL_LABEL, WORK_TAB_LABELS } from "@/constants/copy";
 import { CREDIT_LABELS } from "@/constants/copy";
@@ -204,4 +214,36 @@ export function breakdownClips(project: Project): BreakdownClip[] {
   return (project.breakdown ?? []).flatMap(({ _key, label, poster, url, mimeType }) =>
     url ? [{ key: _key, label: label ?? "", url, mimeType, poster }] : [],
   );
+}
+
+/** A side project's structured data: the work itself, and Work › Side projects › title. */
+export function projectJsonLd(project: Project, base: string): Thing[] {
+  const path = projectHref(project.slug);
+  const discipline = optionTitle(DISCIPLINES, project.discipline);
+  const description = project.seo?.description ?? project.brief;
+  const cover = jsonLdImage(project.cover);
+  return [
+    creativeWorkJsonLd({
+      base,
+      path,
+      name: project.title,
+      description,
+      image: jsonLdImage(project.seo?.image) ?? cover,
+      dateCreated: project.year,
+      genre: discipline,
+      keywords: [discipline, project.credits?.client],
+      video: youTubeVideo({
+        embed: project.video,
+        name: project.title,
+        description,
+        posterUrl: cover,
+        uploadDate: project._createdAt,
+      }),
+    }),
+    breadcrumbJsonLd(base, [
+      { name: PAGE_TITLES.work, path: ROUTES.work },
+      { name: WORK_TAB_LABELS.sideProjects, path: ROUTES.sideProjects },
+      { name: project.title, path },
+    ]),
+  ];
 }

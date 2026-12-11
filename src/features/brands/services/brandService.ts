@@ -8,7 +8,7 @@ import type {
   BRAND_QUERY_RESULT,
   FEATURED_BRANDS_QUERY_RESULT,
 } from "@/types/sanity.generated";
-import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
+import { FIGURE_PROJECTION, SEO_PROJECTION } from "@/lib/sanity/fragments";
 
 /**
  * Home → Brand work. Travis's three featured brands, else the first three by
@@ -59,7 +59,7 @@ export async function getAllBrands(): Promise<ALL_BRANDS_QUERY_RESULT> {
 const BRAND_QUERY = defineQuery(`
   *[_type == "brand" && slug.current == $slug][0]{
     _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,
-    overview, "cover": cover${FIGURE_PROJECTION}, creditsNote,
+    overview, "cover": cover${FIGURE_PROJECTION}, creditsNote, _updatedAt, ${SEO_PROJECTION},
     "types": array::unique(*[_type == "deliverable" && references(^._id)].type)
   }
 `);

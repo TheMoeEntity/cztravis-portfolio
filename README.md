@@ -130,6 +130,19 @@ Things only the site owner can do (accounts, DNS, secrets), in order:
 9. **Real devices:** an iPhone in Safari (menu, scroll-to-top, video,
    form) and one Android phone. The WebKit tests can't cover touch scrolling
    or Safari's toolbar.
+10. **Search and sharing (Studio → Site settings → Search and sharing):**
+    fill in your full name, what you do, and a few keywords. Your name is
+    what Google ties the site to ("CZ.Travis" stays as the alternate name).
+    Add every profile link under socials: those links are how search engines
+    confirm the profiles are the same person.
+11. **Search Console:** add the domain at search.google.com/search-console
+    (DNS verification), then submit `https://<domain>/sitemap.xml`. Do the
+    same in Bing Webmaster Tools (it can import from Search Console); Bing
+    also feeds ChatGPT search and Copilot.
+12. **Check the result:** paste a project URL into
+    search.google.com/test/rich-results (structured data) and into a WhatsApp
+    or Slack message (share card). `curl -I https://<domain>/notes/nope`
+    should say `404`.
 
 ## Project structure
 

@@ -19,3 +19,6 @@ export const FIGURE_PROJECTION = `{ ..., "asset": asset->{ _id, metadata { lqip 
 
 /** A rich-text field whose inline figures get the same treatment. Use as `"body": body${RICH_TEXT_PROJECTION}`. */
 export const RICH_TEXT_PROJECTION = `[]{ ..., _type == "figure" => ${FIGURE_PROJECTION} }`;
+
+/** A document's optional search and sharing overrides (schemaTypes/objects/seo.ts). */
+export const SEO_PROJECTION = `seo{ title, description, "image": image${FIGURE_PROJECTION} }`;

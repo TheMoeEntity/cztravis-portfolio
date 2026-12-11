@@ -25,3 +25,9 @@ export const PLAYER_LABELS = {
   watchElsewhere: "Watch on YouTube",
   chapters: "Chapters",
 } as const;
+
+/** YouTube's public embed path, for structured data (the player itself uses the no-cookie host). */
+export const YOUTUBE_PUBLIC_EMBED = "https://www.youtube.com/embed";
+
+/** YouTube's thumbnail CDN: `${host}/${id}/hqdefault.jpg`. */
+export const YOUTUBE_THUMBNAIL_HOST = "https://i.ytimg.com/vi";
