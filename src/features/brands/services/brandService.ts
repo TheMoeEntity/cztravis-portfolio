@@ -8,6 +8,7 @@ import type {
   BRAND_QUERY_RESULT,
   FEATURED_BRANDS_QUERY_RESULT,
 } from "@/types/sanity.generated";
+import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
 
 /**
  * Home → Brand work. Travis's three featured brands, else the first three by
@@ -18,12 +19,12 @@ const FEATURED_BRANDS_QUERY = defineQuery(`{
   "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].featuredBrands[]->{
     _id, name, "slug": slug.current, cadence,
     "types": array::unique(*[_type == "deliverable" && references(^._id)].type),
-    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image
+    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image${FIGURE_PROJECTION}
   },
   "first": *[_type == "brand" && defined(slug.current)] | order(sortOrder asc)[0...3]{
     _id, name, "slug": slug.current, cadence,
     "types": array::unique(*[_type == "deliverable" && references(^._id)].type),
-    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image
+    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image${FIGURE_PROJECTION}
   }
 }`);
 
@@ -41,7 +42,7 @@ const ALL_BRANDS_QUERY = defineQuery(`
   *[_type == "brand" && defined(slug.current)] | order(sortOrder asc){
     _id, name, "slug": slug.current, cadence,
     "types": array::unique(*[_type == "deliverable" && references(^._id)].type),
-    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image
+    "previews": *[_type == "deliverable" && references(^._id)] | order(date desc)[0...3].image${FIGURE_PROJECTION}
   }
 `);
 
@@ -58,7 +59,7 @@ export async function getAllBrands(): Promise<ALL_BRANDS_QUERY_RESULT> {
 const BRAND_QUERY = defineQuery(`
   *[_type == "brand" && slug.current == $slug][0]{
     _id, name, "slug": slug.current, intro, studio, role, cadence, startYear, endYear,
-    overview, cover, creditsNote,
+    overview, "cover": cover${FIGURE_PROJECTION}, creditsNote,
     "types": array::unique(*[_type == "deliverable" && references(^._id)].type)
   }
 `);
@@ -86,7 +87,7 @@ const DELIVERABLES_PAGE_QUERY = defineQuery(`
   *[_type == "deliverable" && brand._ref == $brandId
     && ($type == null || type == $type)
     && ($beforeDate == null || date < $beforeDate || (date == $beforeDate && _id < $beforeId))
-  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, image }
+  ] | order(date desc, _id desc)[0...$end]{ _id, title, type, date, "image": image${FIGURE_PROJECTION} }
 `);
 
 export async function getDeliverablesPage({

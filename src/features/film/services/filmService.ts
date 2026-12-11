@@ -2,14 +2,15 @@ import { defineQuery } from "next-sanity";
 
 import { cachedSanity } from "@/lib/sanity/live";
 import type { FEATURED_FILM_QUERY_RESULT, FILM_PAGE_QUERY_RESULT } from "@/types/sanity.generated";
+import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
 
 /** Home film band: the featured film, else the most recently created one. */
 const FEATURED_FILM_QUERY = defineQuery(`coalesce(
   *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,
   *[_type == "film"] | order(_createdAt desc)[0]
 ){
-  _id, title, "slug": slug.current, status, format, logline, still, poster,
-  storyboard[]{ _key, image, shot }
+  _id, title, "slug": slug.current, status, format, logline, "still": still${FIGURE_PROJECTION}, "poster": poster${FIGURE_PROJECTION},
+  storyboard[]{ _key, "image": image${FIGURE_PROJECTION}, shot }
 }`);
 
 export async function getFeaturedFilm(): Promise<FEATURED_FILM_QUERY_RESULT> {
@@ -29,8 +30,8 @@ const FILM_PAGE_QUERY = defineQuery(`coalesce(
   *[_type == "siteSettings" && _id == "siteSettings"][0].featuredFilm->,
   *[_type == "film"] | order(_createdAt desc)[0]
 ){
-  _id, title, status, format, director, year, logline, statement, still, video,
-  storyboard[]{ _key, image, shot },
+  _id, title, status, format, director, year, logline, statement, "still": still${FIGURE_PROJECTION}, video,
+  storyboard[]{ _key, "image": image${FIGURE_PROJECTION}, shot },
   "latestNote": *[_type == "note" && film._ref == ^._id && defined(slug.current)]
     | order(date desc)[0]{ "slug": slug.current }
 }`);

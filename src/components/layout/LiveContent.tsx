@@ -1,7 +1,6 @@
 import { draftMode } from "next/headers";
-import { VisualEditing } from "next-sanity/visual-editing";
 
-import { PreviewBanner } from "@/components/layout/PreviewBanner";
+import { PreviewTools } from "@/components/layout/PreviewTools";
 import { isPreviewAvailable, SanityLive } from "@/lib/sanity/live";
 import { expireSyncTags } from "@/lib/sanity/liveActions";
 
@@ -17,12 +16,7 @@ export async function LiveContent() {
   return (
     <>
       <SanityLive includeDrafts={preview} action={expireSyncTags} />
-      {preview && (
-        <>
-          <VisualEditing />
-          <PreviewBanner />
-        </>
-      )}
+      {preview && <PreviewTools />}
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { defineQuery } from "next-sanity";
+import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
 
 /*
  * GROQ queries shared across features. Wrapping each in `defineQuery` lets
@@ -15,7 +16,7 @@ export const SITE_SETTINGS_QUERY = defineQuery(`
   *[_type == "siteSettings" && _id == "siteSettings"][0]{
     title,
     description,
-    hero{ headline, subline, image },
+    hero{ headline, subline, "image": image${FIGURE_PROJECTION} },
     workIntro,
     brandWorkIntro,
     sideProjectsIntro,

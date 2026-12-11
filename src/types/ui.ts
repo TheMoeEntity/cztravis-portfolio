@@ -1,4 +1,4 @@
-import type { RichText } from "@/types/sanity.generated";
+import type { NOTE_QUERY_RESULT } from "@/types/sanity.generated";
 import type { SanityImageObject } from "next-sanity/image";
 import type { ReactNode } from "react";
 
@@ -35,7 +35,12 @@ export interface MediaFrameProps {
   accent?: boolean;
   /** Passed to next/image so the browser downloads the right width. */
   sizes: string;
-  /** Preload: only for the largest image above the fold (next/image's `preload`). */
+  /**
+   * Marks the page's LCP image (the largest one above the fold): it's
+   * preloaded from <head> AND fetched at high priority. Next 16 split these:
+   * `preload` alone (unlike Next 15's `priority`) leaves the default priority,
+   * so the hero queued behind CSS and fonts. One per page, at most.
+   */
   preload?: boolean;
   className?: string;
 }
@@ -263,7 +268,14 @@ export interface BrandRowProps {
 
 // ---------- Rich text ----------
 
+/**
+ * Rich text as the queries return it, not as it's stored: RICH_TEXT_PROJECTION
+ * swaps each figure's asset reference for the asset's id and LQIP. Every
+ * rich-text query uses that projection, so one query's type stands for all.
+ */
+export type RichTextValue = NonNullable<NonNullable<NOTE_QUERY_RESULT>["body"]>;
+
 export interface RichTextProps {
-  value: RichText | null | undefined;
+  value: RichTextValue | null | undefined;
   className?: string;
 }

@@ -1,6 +1,7 @@
 import { Image, isImageWithAsset } from "next-sanity/image";
 
-import { clientEnv } from "@/lib/env";
+import { SANITY_IMAGE_PROJECT } from "@/lib/sanity/imageProject";
+import { imageLqip } from "@/lib/utils/imageUtils";
 import type { AspectRatio, MediaFrameProps, PlaceholderShade } from "@/types/ui";
 
 /* Written out in full so Tailwind can find every class in the source. */
@@ -26,6 +27,10 @@ const SHADE_CLASS: Record<PlaceholderShade, string> = {
  * "[LABEL, RATIO]" text, so a page can go live half-filled and still look
  * deliberate. That fallback is the "placeholders on purpose" of the brief.
  *
+ * While the image downloads, the frame shows its LQIP: a blurred 20px copy
+ * that arrives inside the HTML (when the query used FIGURE_PROJECTION), so
+ * the shape and colours appear at once instead of an empty tan block.
+ *
  * The slot, not the image, owns the ratio: the frame keeps its shape before
  * the image loads (no layout shift) and editors can't upload a shape that
  * breaks the grid.
@@ -47,6 +52,7 @@ export function MediaFrame({
   const frame = `relative overflow-hidden ${RATIO_CLASS[ratio]} ${className}`;
 
   if (image && isImageWithAsset(image)) {
+    const lqip = imageLqip(image);
     return (
       <div className={`${frame} ${tone === "dark" ? "bg-line" : "bg-tan"}`}>
         <Image
@@ -55,8 +61,11 @@ export function MediaFrame({
           fill
           sizes={sizes}
           preload={preload}
-          projectId={clientEnv.NEXT_PUBLIC_SANITY_PROJECT_ID}
-          dataset={clientEnv.NEXT_PUBLIC_SANITY_DATASET}
+          fetchPriority={preload ? "high" : undefined}
+          placeholder={lqip ? "blur" : "empty"}
+          blurDataURL={lqip}
+          projectId={SANITY_IMAGE_PROJECT.projectId}
+          dataset={SANITY_IMAGE_PROJECT.dataset}
           className="object-cover"
         />
       </div>

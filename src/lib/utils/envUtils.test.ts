@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { isDevToolingEnabled, parseClientEnv, parseServerEnv } from "@/lib/utils/envUtils";
+import {
+  isAnalyticsEnabled,
+  isDevToolingEnabled,
+  parseClientEnv,
+  parseServerEnv,
+} from "@/lib/utils/envUtils";
 
 /** A complete, valid set of variables; each test overrides one of them. */
 const VALID = {
@@ -49,6 +54,15 @@ describe("isDevToolingEnabled", () => {
   it("is off in production, including a local production build", () => {
     expect(isDevToolingEnabled({ NODE_ENV: "production", VERCEL_ENV: "production" })).toBe(false);
     expect(isDevToolingEnabled({ NODE_ENV: "production" })).toBe(false);
+  });
+});
+
+describe("isAnalyticsEnabled", () => {
+  it("is on only for the production deployment on Vercel", () => {
+    expect(isAnalyticsEnabled({ VERCEL_ENV: "production" })).toBe(true);
+    expect(isAnalyticsEnabled({ VERCEL_ENV: "preview" })).toBe(false);
+    expect(isAnalyticsEnabled({ NODE_ENV: "production" })).toBe(false);
+    expect(isAnalyticsEnabled({})).toBe(false);
   });
 });
 

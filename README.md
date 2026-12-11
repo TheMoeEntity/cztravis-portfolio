@@ -70,17 +70,66 @@ while preview is on, with an **Exit preview** button.
 
 ## Scripts
 
-| Command          | What it does                                                         |
-| ---------------- | -------------------------------------------------------------------- |
-| `pnpm dev`       | Start the dev server                                                 |
-| `pnpm build`     | Production build (fails if environment variables are invalid)        |
-| `pnpm lint`      | ESLint, including the architecture boundary rules                    |
-| `pnpm typecheck` | Generate route types, then type-check                                |
-| `pnpm format`    | Format with Prettier (Tailwind classes are sorted)                   |
-| `pnpm test`      | Unit tests (Vitest)                                                  |
-| `pnpm check`     | Lint, typecheck, format check and tests: the same checks as CI       |
-| `pnpm typegen`   | Regenerate `src/types/sanity.generated.ts` from schemas and queries  |
-| `pnpm seed`      | Create the Figma copy in Sanity. Never overwrites existing documents |
+| Command            | What it does                                                         |
+| ------------------ | -------------------------------------------------------------------- |
+| `pnpm dev`         | Start the dev server                                                 |
+| `pnpm build`       | Production build (fails if environment variables are invalid)        |
+| `pnpm lint`        | ESLint, including the architecture boundary rules                    |
+| `pnpm typecheck`   | Generate route types, then type-check                                |
+| `pnpm format`      | Format with Prettier (Tailwind classes are sorted)                   |
+| `pnpm test`        | Unit tests (Vitest)                                                  |
+| `pnpm check`       | Lint, typecheck, format check and tests: the same checks as CI       |
+| `pnpm e2e`         | Browser tests and axe on every route. Run `pnpm build` first         |
+| `pnpm e2e:install` | Download the Chromium and WebKit builds Playwright drives (once)     |
+| `pnpm typegen`     | Regenerate `src/types/sanity.generated.ts` from schemas and queries  |
+| `pnpm seed`        | Create the Figma copy in Sanity. Never overwrites existing documents |
+
+## End-to-end tests
+
+`e2e/` holds Playwright tests that run against a production build, in desktop
+Chrome and in an iPhone profile on WebKit (Safari's engine):
+
+- **Sequences:** nav → Work → filter → project → next project → back; play →
+  seek → chapter on an episode; the contact form's error and sent states.
+- **Accessibility:** axe (WCAG 2.2 AA rules) on every route, every detail
+  template, and the open mobile menu.
+
+Two rules keep them safe and stable:
+
+- **They never send a real inquiry.** The form test fills the hidden honeypot,
+  so the server answers "sent" before touching Sanity or Resend. CI also has
+  no write token or Resend key.
+- **YouTube is faked** (`e2e/fixtures/fake-youtube-api.js`). The test checks
+  our controls and chapters, not YouTube's embed, which needs the network and
+  can show consent screens. Check the real embed by hand before launch.
+
+Detail pages are found by following links, not hard-coded slugs, so the tests
+keep passing when the sample content is replaced.
+
+## Launch checklist
+
+Things only the site owner can do (accounts, DNS, secrets), in order:
+
+1. **Vercel project:** import the repo, then add every variable from
+   `.env.example` under Settings → Environment Variables (Production, and
+   Preview where it says so). `NEXT_PUBLIC_SITE_URL` is the final domain.
+2. **Domain:** Settings → Domains → add it, then set the DNS records Vercel
+   shows at the registrar. Vercel issues the HTTPS certificate itself.
+3. **Analytics:** Analytics tab → Enable. It only loads on the production
+   deployment (`isAnalyticsEnabled`), so previews and local builds aren't counted.
+4. **Sanity CORS:** `pnpm sanity cors add https://<domain> --credentials`
+   (the Studio at `/studio` and live updates only load from listed origins).
+5. **Revalidation webhook:** create it once the domain is live (see "Content
+   freshness"); `sanity hook list` should then show it.
+6. **Draft preview:** create a Viewer token named `SANITY_API_READ_TOKEN`
+   (see "Draft preview").
+7. **Email:** verify the sending domain in Resend, then set
+   `CONTACT_FROM_EMAIL` to an address on it. Send one real inquiry and check
+   it arrives and shows as emailed in the Studio.
+8. **Content:** replace the sample documents and the placeholder social links.
+9. **Real devices:** an iPhone in Safari (menu, scroll-to-top, video,
+   form) and one Android phone. The WebKit tests can't cover touch scrolling
+   or Safari's toolbar.
 
 ## Project structure
 

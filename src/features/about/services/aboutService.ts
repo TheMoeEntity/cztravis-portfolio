@@ -2,11 +2,12 @@ import { defineQuery } from "next-sanity";
 
 import { cachedSanity } from "@/lib/sanity/live";
 import type { ABOUT_QUERY_RESULT } from "@/types/sanity.generated";
+import { FIGURE_PROJECTION, RICH_TEXT_PROJECTION } from "@/lib/sanity/fragments";
 
 /** The about page singleton. Null until Travis creates it (the page shows placeholders). */
 const ABOUT_QUERY = defineQuery(`
   *[_type == "aboutPage" && _id == "aboutPage"][0]{
-    statement, portrait, body, tools, faqs[]{ _key, question, answer }
+    statement, "portrait": portrait${FIGURE_PROJECTION}, "body": body${RICH_TEXT_PROJECTION}, tools, faqs[]{ _key, question, answer }
   }
 `);
 

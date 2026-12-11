@@ -90,3 +90,13 @@ function parseWith<T extends z.ZodType>(schema: T, source: EnvSource): z.infer<T
 export function isDevToolingEnabled(source: EnvSource): boolean {
   return source.NODE_ENV !== "production" || source.VERCEL_ENV === "preview";
 }
+
+/**
+ * Whether to load Vercel Web Analytics: only on the production deployment.
+ * Elsewhere its script (/_vercel/insights/script.js) doesn't exist, so a local
+ * `next start` or CI would log a 404 on every page; and preview deploys are
+ * the designer's review traffic, which would skew real visitor numbers.
+ */
+export function isAnalyticsEnabled(source: EnvSource): boolean {
+  return source.VERCEL_ENV === "production";
+}

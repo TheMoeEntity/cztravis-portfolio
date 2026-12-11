@@ -1,8 +1,10 @@
+import { Analytics } from "@vercel/analytics/next";
 import { Suspense } from "react";
 
 import { LiveContent } from "@/components/layout/LiveContent";
 import { ScrollTopButton } from "@/components/layout/ScrollTopButton";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { isAnalyticsEnabled } from "@/lib/utils/envUtils";
 
 /*
  * Layout for every public page: the header, then the page.
@@ -15,6 +17,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
  * in the root layout so the Studio at /studio, which has its own live
  * connection, doesn't open a second one. It reads draft mode, so it sits in
  * its own Suspense boundary: the page around it stays static.
+ *
+ * Vercel Web Analytics is here for the same reason: it counts visitors to the
+ * site, not editors in the Studio. It's cookieless (no consent banner needed)
+ * and loads after the page, so it doesn't affect LCP.
  */
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
@@ -25,6 +31,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={null}>
         <LiveContent />
       </Suspense>
+      {isAnalyticsEnabled({ VERCEL_ENV: process.env.VERCEL_ENV }) && <Analytics />}
     </>
   );
 }

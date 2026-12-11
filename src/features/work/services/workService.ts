@@ -6,6 +6,7 @@ import type {
   SELECTED_WORK_QUERY_RESULT,
   SIDE_PROJECTS_QUERY_RESULT,
 } from "@/types/sanity.generated";
+import { FIGURE_PROJECTION } from "@/lib/sanity/fragments";
 
 /**
  * Home → Selected work. `picked` is Travis's curated list (siteSettings);
@@ -14,10 +15,10 @@ import type {
  */
 const SELECTED_WORK_QUERY = defineQuery(`{
   "picked": *[_type == "siteSettings" && _id == "siteSettings"][0].selectedWork[]->{
-    _id, title, "slug": slug.current, discipline, year, cover
+    _id, title, "slug": slug.current, discipline, year, "cover": cover${FIGURE_PROJECTION}
   },
   "latest": *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc)[0...5]{
-    _id, title, "slug": slug.current, discipline, year, cover
+    _id, title, "slug": slug.current, discipline, year, "cover": cover${FIGURE_PROJECTION}
   }
 }`);
 
@@ -33,7 +34,7 @@ export async function getSelectedWork(): Promise<SELECTED_WORK_QUERY_RESULT> {
 /** Every side project, newest first: the Work index grids and their counts. */
 const SIDE_PROJECTS_QUERY = defineQuery(`
   *[_type == "project" && defined(slug.current)] | order(year desc, _createdAt desc){
-    _id, title, "slug": slug.current, discipline, year, cover
+    _id, title, "slug": slug.current, discipline, year, "cover": cover${FIGURE_PROJECTION}
   }
 `);
 
@@ -49,10 +50,10 @@ export async function getSideProjects(): Promise<SIDE_PROJECTS_QUERY_RESULT> {
 /** One side project's page. Null for an unknown slug (the page 404s). */
 const PROJECT_QUERY = defineQuery(`
   *[_type == "project" && slug.current == $slug][0]{
-    _id, title, "slug": slug.current, discipline, year, brief, cover, meaning,
-    supportingImages, detailCrops, process[]{ _key, image, label }, processNote,
+    _id, title, "slug": slug.current, discipline, year, brief, "cover": cover${FIGURE_PROJECTION}, meaning,
+    "supportingImages": supportingImages[]${FIGURE_PROJECTION}, "detailCrops": detailCrops[]${FIGURE_PROJECTION}, process[]{ _key, "image": image${FIGURE_PROJECTION}, label }, processNote,
     credits{ role, tools, client }, video,
-    breakdown[]{ _key, label, poster, "url": clip.asset->url, "mimeType": clip.asset->mimeType }
+    breakdown[]{ _key, label, "poster": poster${FIGURE_PROJECTION}, "url": clip.asset->url, "mimeType": clip.asset->mimeType }
   }
 `);
 
