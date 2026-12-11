@@ -6,7 +6,7 @@ import { ROUTES } from "@/constants/routes";
 
 import { settle } from "./support/page";
 import { detailRoutes, FIXED_ROUTES } from "./support/routes";
-import { localPath, readJsonLd } from "./support/seo";
+import { isLocal, localPath, readJsonLd } from "./support/seo";
 import type { AuditRoute } from "./support/types";
 
 /*
@@ -55,7 +55,12 @@ test("an unknown slug is a real 404 (status, not just the page), and a known one
 test("every page has its canonical URL, a description and a share image that loads", async ({
   page,
   request,
+  baseURL,
 }) => {
+  // On a deployed site the canonical must name the host that serves the page:
+  // pointing at a host that redirects (apex → www) splits Google's signals.
+  // Locally the site URL is whatever .env.local says, so only the path counts.
+  const servingOrigin = baseURL && !isLocal(baseURL) ? new URL(baseURL).origin : null;
   const pages = [...FIXED_ROUTES.filter((route) => route.name !== "not found"), ...details];
   for (const route of pages) {
     await page.goto(route.path);
@@ -63,6 +68,11 @@ test("every page has its canonical URL, a description and a share image that loa
 
     const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
     expect(canonical && new URL(canonical).pathname, route.path).toBe(route.path);
+    if (servingOrigin) {
+      expect(canonical && new URL(canonical).origin, `${route.path} canonical host`).toBe(
+        servingOrigin,
+      );
+    }
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.{20,}/);
 
     const ogImage = await page.locator('meta[property="og:image"]').getAttribute("content");

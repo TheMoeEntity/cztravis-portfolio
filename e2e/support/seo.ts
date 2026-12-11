@@ -38,6 +38,11 @@ export async function readJsonLd(page: Page): Promise<JsonLdSummary> {
   };
 }
 
+/** True for a local test server (where the site URL comes from .env.local, not the host). */
+export function isLocal(url: string): boolean {
+  return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+}
+
 /** A URL's path and query, so absolute URLs built for production can be fetched from the test server. */
 export function localPath(url: string): string {
   const parsed = new URL(url);

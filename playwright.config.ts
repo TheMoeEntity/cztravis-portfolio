@@ -9,9 +9,16 @@ import { defineConfig, devices } from "@playwright/test";
  * Two projects: desktop Chrome, and an iPhone profile on WebKit (Safari's
  * engine). WebKit catches most Safari-only bugs, but it isn't a real iPhone:
  * touch scrolling, the dynamic toolbar and Low Power Mode still need a device.
+ *
+ * E2E_BASE_URL runs the suite against a deployed site instead
+ * (`E2E_BASE_URL=https://www.cztravis.com pnpm e2e e2e/seo.spec.ts`). The host
+ * can behave differently from `next start` (Vercel serves prerendered files
+ * itself), so a deploy is only checked once it's checked where it runs.
+ * Only read-only specs belong in that run: the contact spec submits a form.
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
-const baseURL = `http://localhost:${PORT}`;
+const deployedURL = process.env.E2E_BASE_URL?.replace(/\/+$/, "");
+const baseURL = deployedURL ?? `http://localhost:${PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
@@ -28,11 +35,14 @@ export default defineConfig({
     { name: "desktop-chrome", use: { ...devices["Desktop Chrome"] } },
     { name: "iphone-webkit", use: { ...devices["iPhone 13"] } },
   ],
-  webServer: {
-    command: `pnpm exec next start --port ${PORT}`,
-    url: baseURL,
-    // Locally, reuse a server you already started; CI always starts its own.
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  // A deployed site needs no local server.
+  webServer: deployedURL
+    ? undefined
+    : {
+        command: `pnpm exec next start --port ${PORT}`,
+        url: baseURL,
+        // Locally, reuse a server you already started; CI always starts its own.
+        reuseExistingServer: !process.env.CI,
+        timeout: 60_000,
+      },
 });

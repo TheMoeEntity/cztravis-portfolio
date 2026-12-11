@@ -18,11 +18,19 @@ export const METADATA_ROUTE_NAME =
   /^(opengraph-image|twitter-image|icon|apple-icon)(-[a-z0-9]+)?(\.\w+)?$/;
 
 /**
- * Where an unknown slug is rewritten to: a path no route matches, so Next
- * renders app/not-found.tsx with a real 404 status. The address bar keeps
- * the URL the visitor typed.
+ * Where an unknown slug is rewritten to: a path no route and no file
+ * matches, so the platform's own "nothing matched" handling renders
+ * app/not-found.tsx with a real 404 status. The address bar keeps the URL
+ * the visitor typed.
+ *
+ * Not "/404": Next prerenders the not-found page to a static /404 file,
+ * and on Vercel a rewrite that lands on that file serves it like any page,
+ * with 200. A rewrite takes its status from what it lands on (Next passes
+ * a proxy's status through only for redirects), so the target must be
+ * somewhere nothing exists. `next start` has no such file, which is why
+ * local tests didn't see it.
  */
-export const NOT_FOUND_REWRITE_PATH = "/404";
+export const NOT_FOUND_REWRITE_PATH = "/__no-such-page";
 
 /**
  * How long a Sanity check may take before the proxy gives up and lets the
